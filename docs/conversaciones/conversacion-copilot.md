@@ -421,3 +421,289 @@ Incluye:
 - Getters y setters explícitos
 
 Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**.
+
+User: #attachment:conversacion-copilot.md Genera la excepciones 
+
+Copilot: Voy a revisar las instrucciones y la estructura actual para crear las excepciones con el formato de error JSON esperado por el proyecto.
+
+Read , lines 1 to 150
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md",
+  "view_range": [
+    1,
+    150
+  ]
+}
+
+Find files matching `backend/src/main/java/com/gestortareas/tareas/exception/*.java`
+
+Find files matching `backend/src/main/java/com/gestortareas/tareas/**/*.java`
+
+Edit , 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+
+Se generó la capa de excepciones:
+
+- `TareaNoEncontradaException.java`: excepción propia para tareas inexistentes.
+- `GlobalExceptionHandler.java`: devuelve respuestas JSON con:
+  - `404` para tareas no encontradas
+  - `400` para errores de validación Bean Validation
+  - `400` para JSON inválido o no legible
+
+Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**.
+
+User: #attachment:copilot-instructions.md Crea la capa de repository
+
+Copilot: Voy a revisar el modelo y la configuración JPA para crear el repositorio con métodos derivados y consultas parametrizadas.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/model/Tarea.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/model/Estado.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/model/Prioridad.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/resources/application.yaml"
+}
+
+Find files matching `backend/src/main/java/com/gestortareas/tareas/repository/*.java`
+
+Edit 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+
+Se creó la capa repository con `TareaRepository.java`.
+
+Incluye:
+
+- `JpaRepository<Tarea, Long>`
+- Filtros por `estado`, `prioridad` y ambos
+- Búsqueda parametrizada por texto en título o descripción
+- Uso de `@Param` para evitar concatenación de datos en JPQL
+
+Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**.
+
+User: #attachment:copilot-instructions.md Crea la capa de service
+
+Copilot: Voy a revisar el DTO, el repositorio y las reglas de negocio para implementar el servicio completo.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/dto/TareaRequest.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/repository/TareaRepository.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/exception/TareaNoEncontradaException.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/model/Tarea.java"
+}
+
+Find files matching `backend/src/main/java/com/gestortareas/tareas/service/*.java`
+
+Edit 
+
+Edit 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+
+Edit 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+
+Se creó la capa de servicio con `TareaService.java`.
+
+Incluye:
+
+- Listado con filtros por estado, prioridad y texto
+- Ordenación por título, fecha límite o fecha de actualización
+- Obtener tarea por identificador
+- Crear tarea con valores por defecto
+- Validación de fecha límite anterior a hoy al crear
+- Actualizar, cambiar estado y eliminar
+- Uso exclusivo del repositorio para acceso a datos
+- Transacciones para operaciones de escritura
+
+También se añadió al manejador global el error `400` para argumentos inválidos, como una fecha límite anterior a hoy.
+
+Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**.
+
+User: #attachment:copilot-instructions.md Crea la capa del Controller
+
+Copilot: Voy a revisar el servicio y las excepciones para exponer los endpoints REST con los códigos HTTP y parámetros definidos.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/service/TareaService.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/dto/TareaRequest.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/exception/GlobalExceptionHandler.java"
+}
+
+Find files matching `backend/src/main/java/com/gestortareas/tareas/controller/*.java`
+
+Read , lines 50 to 105
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md",
+  "view_range": [
+    50,
+    105
+  ]
+}
+
+Edit , 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+
+Se creó la capa controller con `TareaController.java`.
+
+Endpoints implementados:
+
+- `GET /api/tareas` con filtros `estado`, `prioridad`, `q` y `orden`
+- `GET /api/tareas/{id}`
+- `POST /api/tareas`
+- `PUT /api/tareas/{id}`
+- `PATCH /api/tareas/{id}/estado`
+- `DELETE /api/tareas/{id}`
+
+También se creó `EstadoRequest.java` para recibir el cambio de estado como:
+
+```json
+{
+  "estado": "COMPLETADA"
+}
+```
+
+El controller valida las entradas con `@Valid`, delega toda la lógica en `TareaService` y devuelve los códigos HTTP adecuados (`201`, `204`, `404`, etc.).
+
+Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**.
+
+User: #attachment:copilot-instructions.md Genera el cors config
+
+Copilot: Voy a comprobar la estructura de configuración actual y crear una política CORS limitada al frontend local.
+
+Find files matching `backend/src/main/java/com/gestortareas/tareas/config/*.java`
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build.gradle"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/controller/TareaController.java"
+}
+
+Edit 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+
+Se creó `CorsConfig.java`.
+
+La configuración:
+
+- Permite únicamente `http://localhost:5173`
+- Aplica a rutas `/api/**`
+- Habilita `GET`, `POST`, `PUT`, `PATCH`, `DELETE` y `OPTIONS`
+- Permite cualquier cabecera
+- Habilita credenciales
+
+Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**.
+
+User: #attachment:CorsConfig.java Quita el metodo "options" del cors config
+
+Copilot: Voy a retirar únicamente `OPTIONS` de la lista de métodos permitidos y validar la compilación.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/config/CorsConfig.java"
+}
+
+Edit 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+
+Se eliminó `OPTIONS` de los métodos permitidos en `CorsConfig.java`.
+
+Métodos actuales: `GET`, `POST`, `PUT`, `PATCH` y `DELETE`.
+
+Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**.
+
+User: Genera las pruebas unitarias
+
+Copilot: Voy a revisar el servicio, el repositorio y las pruebas existentes para añadir casos unitarios enfocados en las reglas de negocio.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/service/TareaService.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/dto/TareaRequest.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/repository/TareaRepository.java"
+}
+
+Find files matching `backend/src/test/java/**/*.java`
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build.gradle"
+}
+
+Edit 
+
+Edit 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+Tool execution failed with exit code 1
+
+Edit 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test
+
+Se generaron las pruebas unitarias de `TareaServiceTest.java`.
+
+Casos cubiertos:
+
+- Valores por defecto `PENDIENTE` y `MEDIA`
+- Rechazo de fecha límite anterior a hoy
+- Excepción cuando una tarea no existe
+- Cambio de estado
+- Filtros por estado y prioridad
+- Filtros combinados con búsqueda por texto
+- Actualización de campos
+
+Se utilizaron Mockito y JUnit 5, sin añadir dependencias nuevas.
+
+Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**, 8 pruebas ejecutadas.
