@@ -44,4 +44,12 @@ public class GlobalExceptionHandler {
 		respuesta.put("mensaje", "El cuerpo de la solicitud no tiene un formato JSON válido");
 		return ResponseEntity.badRequest().body(respuesta);
 	}
+
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ResponseEntity<Map<String, Object>> manejarArgumentoInvalido(
+			IllegalArgumentException excepcion) {
+		Map<String, Object> respuesta = new LinkedHashMap<>();
+		respuesta.put("mensaje", excepcion.getMessage());
+		return ResponseEntity.badRequest().body(respuesta);
+	}
 }
