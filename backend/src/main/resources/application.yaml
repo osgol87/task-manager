@@ -2,7 +2,12 @@ spring:
   application:
     name: tareas
   datasource:
-    url: jdbc:sqlite:tareas.db
+    url: jdbc:sqlite:data/tareas.db
     driver-class-name: org.sqlite.JDBC
+  sql:
+    init:
+      mode: always
   jpa:
     database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: none
