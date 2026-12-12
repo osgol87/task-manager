@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: tareas
+  datasource:
+    url: jdbc:sqlite:tareas.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
