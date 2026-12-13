@@ -920,3 +920,181 @@ Validaciones completadas:
 - `npm test`: 7 pruebas de API y 6 pruebas de componentes
 - `npm run lint`: sin errores
 - `npm run build`: compilación correcta
+
+User: #attachment:copilot-instructions.md ```
+Revisa los ficheros de dependencias reales del proyecto: backend/build.gradle y
+frontend/package.json (junto con frontend/package-lock.json). No inventes ni
+asumas versiones: toma solo lo que figura en ellos.
+
+Para obtener las versiones resueltas del backend, ejecuta en backend/:
+  ./gradlew dependencies --configuration runtimeClasspath
+(en Windows: gradlew.bat). Para el frontend, ejecuta en frontend/:
+  npm ls --depth=0
+
+Con esa información crea el archivo docs/DEPENDENCIAS.md, en español, con:
+
+1. Requisitos del entorno: versión de JDK exigida (según el toolchain de
+   build.gradle), versión mínima de Node.js y npm, y Git.
+2. Tabla de dependencias del backend: nombre (grupo:artefacto), versión
+   resuelta, ámbito (implementation, runtimeOnly, testImplementation) y para
+   qué se usa en el proyecto.
+3. Tabla de dependencias del frontend: paquete, versión, si es de ejecución
+   o de desarrollo, y para qué se usa.
+4. Cómo instalar y ejecutar, con los comandos exactos:
+   - Backend: ./gradlew bootRun (y gradlew.bat bootRun en Windows)
+   - Pruebas: ./gradlew test
+   - Frontend: npm install y npm run dev
+5. Las URLs locales (backend en http://localhost:8080, frontend en
+   http://localhost:5173).
+
+Después añade al README.md una sección "Dependencias y ejecución" que resuma
+los comandos de instalación y enlace a docs/DEPENDENCIAS.md.
+
+Si encuentras alguna dependencia sin versión explícita, indícalo en una nota
+al final del documento. No modifiques build.gradle ni package.json.
+```
+
+Copilot: Voy a extraer las versiones reales con Gradle y npm, y revisar el README antes de redactar la documentación.
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew dependencies --configuration runtimeClasspath
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm ls --depth=0
+
+Read [](file:///Users/osgol/repo/task-manager/backend/build.gradle)
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build.gradle"
+}
+
+Read [](file:///Users/osgol/repo/task-manager/frontend/package.json)
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read [](file:///Users/osgol/repo/task-manager/README.md)
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/README.md"
+}
+
+Search for `"node"|"npm"|"lockfileVersion"`
+
+Las versiones resueltas están disponibles. Voy a obtener también el classpath de pruebas y comprobar el requisito de Node declarado por Vite antes de escribir las tablas.
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew dependencies --configuration testRuntimeClasspath
+
+Search for `node_modules/vite"|"engines"|"node":`
+
+Search for `"node_modules/(react|react-dom|vitest|jsdom|@testing-library/react)"`
+
+Search for `"node_modules/(vite|@vitejs/plugin-react|eslint|@eslint/js|@babel/core)"`
+
+Read [](file:///Users/osgol/repo/task-manager/frontend/package-lock.json), lines 3722 to 3755
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package-lock.json",
+  "view_range": [
+    3722,
+    3755
+  ]
+}
+
+Ya tengo las versiones resueltas. Redactaré el documento con las dependencias directas, las versiones exactas y las notas sobre versiones no declaradas.
+
+Edit [](file:///Users/osgol/repo/task-manager/docs/DEPENDENCIAS.md), [](file:///Users/osgol/repo/task-manager/README.md)
+
+Search for `"node_modules/eslint":`
+
+Edit [](file:///Users/osgol/repo/task-manager/docs/DEPENDENCIAS.md)
+
+Ran terminal command: git --no-pager diff --check && git --no-pager diff -- README.md docs/DEPENDENCIAS.md
+
+Ran terminal command: git --no-pager status --short && printf '\n--- DEPENDENCIAS.md ---\n' && sed -n '1,220p' docs/DEPENDENCIAS.md
+
+Se creó [docs/DEPENDENCIAS.md](/Users/osgol/repo/task-manager/docs/DEPENDENCIAS.md) con:
+
+- Requisitos de JDK 21, Node.js, npm y Git
+- Dependencias reales del backend y versiones resueltas
+- Dependencias reales del frontend y versiones resueltas
+- Comandos exactos de instalación, ejecución y pruebas
+- URLs locales
+- Nota sobre versiones no explícitas
+
+También se añadió la sección **Dependencias y ejecución** a [README.md](/Users/osgol/repo/task-manager/README.md), con enlace al documento.
+
+No se modificaron `build.gradle`, `package.json` ni `package-lock.json`.
+
+Validación: `git diff --check` sin errores.
+
+User: Quiero que las dependencias lleven una version escrita, para evitar conflictos posteriormente 
+
+Copilot: Voy a fijar versiones exactas en `build.gradle` y `package.json`, actualizar el lockfile y revisar que Gradle/npm siguen resolviendo esas mismas versiones.
+
+Read [](file:///Users/osgol/repo/task-manager/backend/build.gradle)
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build.gradle"
+}
+
+Read [](file:///Users/osgol/repo/task-manager/frontend/package.json)
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read [](file:///Users/osgol/repo/task-manager/frontend/package-lock.json), lines 1 to 45
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package-lock.json",
+  "view_range": [
+    1,
+    45
+  ]
+}
+
+Read [](file:///Users/osgol/repo/task-manager/docs/DEPENDENCIAS.md), lines 85 to 125
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/docs/DEPENDENCIAS.md",
+  "view_range": [
+    85,
+    125
+  ]
+}
+
+Edit [](file:///Users/osgol/repo/task-manager/backend/build.gradle), [](file:///Users/osgol/repo/task-manager/frontend/package.json), [](file:///Users/osgol/repo/task-manager/docs/DEPENDENCIAS.md)
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm install --package-lock-only
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew dependencies --configuration runtimeClasspath
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm ls --depth=0
+
+Read [](file:///Users/osgol/repo/task-manager/frontend/package-lock.json), lines 1 to 45
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package-lock.json",
+  "view_range": [
+    1,
+    45
+  ]
+}
+
+Search for `\^[0-9]`
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/backend && ./gradlew test && cd ../frontend && npm test && npm run lint && npm run build
+
+Ran terminal command: git --no-pager diff --check && git --no-pager diff -- backend/build.gradle frontend/package.json frontend/package-lock.json docs/DEPENDENCIAS.md
+
+Ran terminal command: git --no-pager status --short && git check-ignore -v frontend/package-lock.json || true
+
+Se fijaron versiones exactas en:
+
+- [backend/build.gradle](/Users/osgol/repo/task-manager/backend/build.gradle): versiones concretas para todos los starters, Hibernate, SQLite y JUnit.
+- [frontend/package.json](/Users/osgol/repo/task-manager/frontend/package.json): se eliminaron los rangos `^` y se usaron las versiones resueltas.
+- [docs/DEPENDENCIAS.md](/Users/osgol/repo/task-manager/docs/DEPENDENCIAS.md): se actualizó la nota sobre versiones.
+
+También se actualizó el `package-lock.json` local con las versiones exactas.
+
+Validaciones realizadas:
+
+- `./gradlew dependencies --configuration runtimeClasspath`: versiones exactas resueltas.
+- `npm ls --depth=0`: versiones exactas resueltas.
+- `./gradlew test`: correcto.
+- `npm test`: 13 pruebas superadas.
+- `npm run lint`: sin errores.
+- `npm run build`: compilación correcta.
+
+Nota: `frontend/package-lock.json` está ignorado por Git (`.gitignore`), por lo que no aparece como archivo modificado en el estado de Git.
