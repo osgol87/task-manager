@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: "jdbc:sqlite:file:task-manager-test-${random.uuid}?mode=memory&cache=shared"
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: none
