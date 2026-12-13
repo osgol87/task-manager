@@ -1150,3 +1150,143 @@ ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
 ```
 
 No cambió.
+
+User: #attachment:copilot-instructions.md Contexto: lee repository/TareaRepository.java, src/main/resources/schema.sql y src/test/resources/application-test.yaml. Usa @DataJpaTest de Spring Boot 4, perfil "test", sin sustituir SQLite por una base embebida distinta.
+Genera TareaRepositoryTest con estos casos:
+1. Guardar y recuperar una tarea conservando todos los campos, incluidas la fecha límite (DATE) y las fechas de creación y actualización.
+2. Filtro por estado, por prioridad y por ambos a la vez; sin coincidencias devuelve lista vacía.
+3. Búsqueda por texto sin distinguir mayúsculas y minúsculas, con coincidencia parcial y sin resultados.
+4. Las restricciones CHECK rechazan un estado o una prioridad no válidos (inserción mediante SQL nativo) y un título vacío.
+5. Borrar una tarea y comprobar que ya no existe.
+Cada prueba parte de una tabla vacía. Ejecuta ./gradlew test y confirma que data/tareas.db no cambió.
+
+Copilot: Revisaré el repositorio, el esquema y el perfil test para adaptar las pruebas al Spring Boot 4 y a la configuración SQLite real.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/repository/TareaRepository.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/resources/schema.sql"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/test/resources/application-test.yaml"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/model/Tarea.java"
+}
+
+Ran terminal command: git --no-pager status --short && sha256sum backend/data/tareas.db
+
+Search for `DataJpaTest`
+
+Ran terminal command: find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot -name '*4.2.0*.jar' -o -name '*4.2.0*.module' | sort
+
+Ran terminal command: find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot -name '*.jar' | grep -E 'test|jpa' | sort | tail -30
+
+Ran terminal command: JAR=$(find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-test-autoconfigure/4.2.0 -name 'spring-boot-test-autoconfigure-4.2.0.jar' | head -1); jar tf "$JAR" | grep 'DataJpaTest.class'
+Tool execution failed with exit code 1
+
+Ran terminal command: for JAR in $(find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot -path '*4.2.0*' -name '*.jar'); do if jar tf "$JAR" 2>/dev/null | grep -q 'DataJpaTest.class'; then echo "$JAR"; jar tf "$JAR" | grep 'DataJpaTest.class'; fi; done
+
+El perfil test ya apunta a SQLite en memoria y ejecuta `schema.sql`. Crearé una prueba `@DataJpaTest` con `@ActiveProfiles("test")`, limpieza nativa antes de cada caso y verificaciones explícitas de filtros, búsqueda, CHECK y borrado.
+
+Edit 
+
+Ran terminal command: cd backend && ./gradlew test
+Tool execution failed with exit code 1
+
+Read , lines 1 to 100
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build/test-results/test/TEST-com.gestortareas.tareas.repository.TareaRepositoryTest.xml",
+  "view_range": [
+    1,
+    100
+  ]
+}
+
+Ran terminal command: for JAR in $(find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot -path '*4.2.0*' -name '*.jar'); do if jar tf "$JAR" 2>/dev/null | grep -q 'AutoConfigureTestDatabase.class'; then echo "$JAR"; jar tf "$JAR" | grep 'AutoConfigureTestDatabase.class'; fi; done
+
+`@DataJpaTest` intentó reemplazar SQLite por una base embebida porque el reemplazo predeterminado estaba activo. Añadiré `@AutoConfigureTestDatabase(replace = NONE)` del paquete Spring Boot 4 para mantener SQLite.
+
+Edit 
+
+Ran terminal command: cd backend && ./gradlew test
+Tool execution failed with exit code 1
+
+Read , lines 1 to 70
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build/test-results/test/TEST-com.gestortareas.tareas.repository.TareaRepositoryTest.xml",
+  "view_range": [
+    1,
+    70
+  ]
+}
+
+SQLite se traduce por Spring JDBC a `UncategorizedSQLException`, pero la causa conserva `SQLITE_CONSTRAINT_CHECK`. Ajustaré las tres comprobaciones para validar ese tipo y la causa concreta, sin cambiar la lógica de producción.
+
+Edit 
+
+Ran terminal command: cd backend && ./gradlew test
+
+Las pruebas de repositorio pasan. Haré la comprobación final del número de pruebas, el diff y el checksum de `data/tareas.db`.
+
+Search for `<testsuite`
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/repository/TareaRepositoryTest.java
+
+Ran terminal command: sha256sum backend/data/tareas.db
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/test/java/com/gestortareas/tareas/repository/TareaRepositoryTest.java"
+}
+
+Search for `<testsuite`
+
+Creado `TareaRepositoryTest.java` con 7 pruebas:
+
+- Guardado y recuperación completa, incluyendo `DATE` y fechas automáticas.
+- Filtros por estado, prioridad y ambos.
+- Resultados vacíos para filtros sin coincidencias.
+- Búsqueda parcial sin distinguir mayúsculas/minúsculas.
+- CHECK de estado, prioridad y título vacío mediante SQL nativo.
+- Eliminación y comprobación posterior de inexistencia.
+- Limpieza de la tabla antes de cada prueba.
+
+Configuración:
+
+- `@DataJpaTest` de Spring Boot 4.
+- Perfil `test`.
+- `@AutoConfigureTestDatabase(replace = NONE)` para conservar SQLite.
+- Sin sustitución por otra base embebida.
+
+Resultado de `./gradlew test`:
+
+```text
+BUILD SUCCESSFUL
+48 pruebas ejecutadas
+0 fallos
+0 errores
+```
+
+Las 7 pruebas de repositorio pasaron correctamente.
+
+Checksum de `backend/data/tareas.db`:
+
+```text
+ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
+```
+
+No cambió. No se modificó código de producción.
