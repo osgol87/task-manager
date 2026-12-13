@@ -1,121 +1,132 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useCallback, useEffect, useState } from 'react'
+
+import {
+  actualizarTarea,
+  cambiarEstadoTarea,
+  crearTarea,
+  eliminarTarea,
+  listarTareas,
+} from './api/tareasApi'
+import FiltroTareas from './components/FiltroTareas'
+import TareaForm from './components/TareaForm'
+import TareaList from './components/TareaList'
 import './App.css'
 
+const filtrosIniciales = {
+  estado: '',
+  prioridad: '',
+  q: '',
+  orden: '',
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [tareas, setTareas] = useState([])
+  const [filtros, setFiltros] = useState(filtrosIniciales)
+  const [tareaEnEdicion, setTareaEnEdicion] = useState(null)
+  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(true)
+
+  const cargarTareas = useCallback(async () => {
+    setCargando(true)
+    setError('')
+
+    try {
+      const resultado = await listarTareas(filtros)
+      setTareas(resultado)
+    } catch (excepcion) {
+      setError(excepcion.message)
+    } finally {
+      setCargando(false)
+    }
+  }, [filtros])
+
+  useEffect(() => {
+    let activo = true
+
+    listarTareas(filtros)
+      .then((resultado) => {
+        if (activo) setTareas(resultado)
+      })
+      .catch((excepcion) => {
+        if (activo) setError(excepcion.message)
+      })
+      .finally(() => {
+        if (activo) setCargando(false)
+      })
+
+    return () => {
+      activo = false
+    }
+  }, [filtros])
+
+  function actualizarFiltros(nuevosFiltros) {
+    setCargando(true)
+    setFiltros(nuevosFiltros)
+  }
+
+  async function guardarTarea(solicitud) {
+    if (tareaEnEdicion) {
+      await actualizarTarea(tareaEnEdicion.id, solicitud)
+      setTareaEnEdicion(null)
+    } else {
+      await crearTarea(solicitud)
+    }
+    await cargarTareas()
+  }
+
+  async function cambiarEstado(id, estado) {
+    setError('')
+    try {
+      await cambiarEstadoTarea(id, estado)
+      await cargarTareas()
+    } catch (excepcion) {
+      setError(excepcion.message)
+    }
+  }
+
+  async function borrarTarea(id) {
+    setError('')
+    try {
+      await eliminarTarea(id)
+      await cargarTareas()
+    } catch (excepcion) {
+      setError(excepcion.message)
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+    <main className="app">
+      <header>
+        <h1>Gestor de tareas</h1>
+        <p>Organiza tus tareas pendientes y sus fechas límite.</p>
+      </header>
+
+      {error && <p className="mensaje-error" role="alert">{error}</p>}
+
+      <section className="panel">
+        <TareaForm
+          key={tareaEnEdicion?.id || 'nueva'}
+          tarea={tareaEnEdicion}
+          onGuardar={guardarTarea}
+          onCancelar={tareaEnEdicion ? () => setTareaEnEdicion(null) : null}
+        />
       </section>
 
-      <div className="ticks"></div>
+      <section className="panel">
+        <FiltroTareas filtros={filtros} onCambiar={actualizarFiltros} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
+        {cargando ? (
+          <p className="estado-carga">Cargando tareas...</p>
+        ) : (
+          <TareaList
+            tareas={tareas}
+            onEditar={setTareaEnEdicion}
+            onCambiarEstado={cambiarEstado}
+            onEliminar={borrarTarea}
+          />
+        )}
       </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </main>
   )
 }
 

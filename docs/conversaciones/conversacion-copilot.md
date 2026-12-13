@@ -761,3 +761,67 @@ Validaciones completadas:
 - `npm test`: **7 pruebas superadas**
 - `npm run build`: **BUILD SUCCESSFUL**
 - `npm run lint`: **sin errores**
+
+User: #attachment:copilot-instructions.md Genera los componentes del frontend
+
+Copilot: Voy a revisar la API, estilos y configuración actual para construir los componentes y conectar la pantalla principal sin alterar el stack.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/api/tareasApi.js"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/App.jsx"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/App.css"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/index.css"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read , lines 1 to 130
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md",
+  "view_range": [
+    1,
+    130
+  ]
+}
+
+Edit , , , 
+
+Edit , , 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm test && npm run lint && npm run build
+Tool execution failed with exit code 1
+
+Edit 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm run lint && npm test && npm run build
+
+Se generaron los componentes del frontend:
+
+- `TareaForm.jsx`: creación y edición con validación de título y fecha límite.
+- `TareaList.jsx`: listado de tareas.
+- `TareaItem.jsx`: cambio de estado, edición y eliminación.
+- `FiltroTareas.jsx`: búsqueda, filtros y ordenación.
+
+También se conectó `App.jsx` con `tareasApi`, y se actualizaron los estilos de `App.css` y `index.css`.
+
+Validaciones completadas:
+
+- `npm test`: 7 pruebas superadas
+- `npm run lint`: sin errores
+- `npm run build`: compilación correcta
