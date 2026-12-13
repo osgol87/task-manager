@@ -6,7 +6,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: 'http://localhost:5173',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
@@ -26,14 +26,14 @@ export default defineConfig({
       env: {
         SPRING_DATASOURCE_URL: 'jdbc:sqlite:e2e-tareas.db',
       },
-      url: 'http://127.0.0.1:8080/api/tareas',
+      url: 'http://localhost:8080/api/tareas',
       reuseExistingServer: false,
       timeout: 120_000,
     },
     {
       command: 'npm run dev -- --host 127.0.0.1',
       cwd: '../frontend',
-      url: 'http://127.0.0.1:5173',
+      url: 'http://localhost:5173',
       reuseExistingServer: false,
       timeout: 120_000,
     },
