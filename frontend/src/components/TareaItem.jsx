@@ -1,6 +1,23 @@
 function TareaItem({ tarea, onEditar, onCambiarEstado, onEliminar }) {
+  const hoy = new Date().toISOString().slice(0, 10)
+  const estaVencida = tarea.fechaLimite
+    && tarea.fechaLimite < hoy
+    && tarea.estado !== 'COMPLETADA'
+
+  function confirmarEliminacion() {
+    if (window.confirm(`¿Eliminar la tarea "${tarea.titulo}"?`)) {
+      onEliminar(tarea.id)
+    }
+  }
+
   return (
-    <article className={`tarea-item prioridad-${tarea.prioridad.toLowerCase()}`}>
+    <article
+      className={[
+        'tarea-item',
+        `prioridad-${tarea.prioridad.toLowerCase()}`,
+        estaVencida ? 'tarea-vencida' : '',
+      ].filter(Boolean).join(' ')}
+    >
       <div className="tarea-contenido">
         <div className="tarea-cabecera">
           <h3>{tarea.titulo}</h3>
@@ -33,7 +50,7 @@ function TareaItem({ tarea, onEditar, onCambiarEstado, onEliminar }) {
         <button type="button" className="boton-secundario" onClick={() => onEditar(tarea)}>
           Editar
         </button>
-        <button type="button" className="boton-peligro" onClick={() => onEliminar(tarea.id)}>
+        <button type="button" className="boton-peligro" onClick={confirmarEliminacion}>
           Eliminar
         </button>
       </div>

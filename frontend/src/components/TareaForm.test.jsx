@@ -17,6 +17,20 @@ test('valida el título vacío', () => {
   expect(onGuardar).not.toHaveBeenCalled()
 })
 
+test('rechaza un título de más de 100 caracteres', () => {
+  const onGuardar = vi.fn()
+  render(<TareaForm onGuardar={onGuardar} />)
+
+  fireEvent.change(screen.getByLabelText('Título'), {
+    target: { name: 'titulo', value: 'A'.repeat(101) },
+  })
+  fireEvent.submit(screen.getByRole('button', { name: 'Guardar' }).closest('form'))
+
+  expect(screen.getByRole('alert').textContent)
+    .toBe('El título no puede superar 100 caracteres')
+  expect(onGuardar).not.toHaveBeenCalled()
+})
+
 test('envía los datos normalizados', async () => {
   const onGuardar = vi.fn().mockResolvedValue(undefined)
   render(<TareaForm onGuardar={onGuardar} />)
