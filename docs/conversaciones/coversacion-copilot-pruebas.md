@@ -395,3 +395,119 @@ ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
 ```
 
 No se modificó código de producción.
+
+User: #attachment:copilot-instructions.md Crea scripts/ejecutar-pruebas.sh (y, de forma opcional, su versión .bat) que, desde la raíz del repositorio:
+1. Instale las dependencias del frontend y de e2e y los navegadores de Playwright.
+2. Ejecute las pruebas del backend con cobertura.
+3. Ejecute las pruebas del frontend con cobertura.
+4. Ejecute las pruebas E2E.
+5. Copie los informes de cobertura y los logs de cada ejecución a test-output/. Si un paso falla, debe detenerse y devolver un código de salida distinto de 0, y al final mostrar un resumen. Documenta su uso en una sección "Pruebas" del README.md.
+
+Copilot: Voy a revisar el README, las configuraciones actuales y el estado del repositorio para crear un script único que conserve los informes/logs y falle rápido.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/README.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.gitignore"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build.gradle"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/e2e/package.json"
+}
+
+Find files matching `scripts/**/*`
+
+El script usará `npm install` (porque el lockfile del frontend está ignorado), `npx playwright install chromium`, Gradle/JUnit, Vitest y Playwright. Guardará cada salida en `test-output/logs/`, copiará coberturas y resultados E2E, y emitirá un resumen incluso cuando falle.
+
+Edit , , 
+
+Ran terminal command: chmod +x scripts/ejecutar-pruebas.sh && bash -n scripts/ejecutar-pruebas.sh && scripts/ejecutar-pruebas.sh
+
+La ejecución completa pasó. Voy a comprobar la estructura de `test-output`, el diff y el comportamiento de salida de error antes de cerrar.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/test-output"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/test-output/resumen.txt"
+}
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- README.md .gitignore scripts/ejecutar-pruebas.sh
+
+Ran terminal command: bash -c 'set -uo pipefail; if false | tee /tmp/task-manager-pipe-check.log; then echo ok; else local codigo="${PIPESTATUS[0]}"; echo "codigo=$codigo"; fi'
+Tool execution failed with exit code 127
+
+Ran terminal command: bash -c 'set -uo pipefail; f(){ if false | tee /tmp/task-manager-pipe-check.log; then echo ok; else local codigo="${PIPESTATUS[0]}"; echo "codigo=$codigo"; fi }; f'
+
+Ran terminal command: git --no-pager diff --summary && git ls-files e2e scripts test-output
+
+Ran terminal command: find test-output -maxdepth 3 -type f -print | sort
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/scripts/ejecutar-pruebas.sh"
+}
+
+Edit , 
+
+Ran terminal command: printf '.gitignore: '; tail -c 1 .gitignore | od -An -t x1; printf 'README.md: '; tail -c 1 README.md | od -An -t x1; ls -l scripts/ejecutar-pruebas.sh; git --no-pager diff --check
+
+Edit , 
+
+Ran terminal command: printf '.gitignore: '; tail -c 1 .gitignore | od -An -t x1; printf 'README.md: '; tail -c 1 README.md | od -An -t x1; git --no-pager diff --check
+
+Configuración creada:
+
+- Script ejecutable: `ejecutar-pruebas.sh`
+- Documentación añadida en `README.md`
+- `test-output/` añadido a `.gitignore`
+
+El script:
+
+1. Instala dependencias frontend y E2E.
+2. Instala Chromium.
+3. Ejecuta backend con cobertura.
+4. Ejecuta frontend con cobertura.
+5. Ejecuta E2E.
+6. Copia coberturas, resultados y logs a `test-output/`.
+7. Detiene el flujo al primer error y muestra resumen.
+
+Ejecutado desde la raíz:
+
+```bash
+./scripts/ejecutar-pruebas.sh
+```
+
+Resultado:
+
+```text
+Backend: OK
+Frontend: 5 archivos, 14 pruebas
+E2E: 1 prueba
+Resumen: todos los pasos OK
+```
+
+Los resultados quedaron en `test-output/`, incluyendo `resumen.txt`.

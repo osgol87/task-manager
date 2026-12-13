@@ -1,3 +1,4 @@
 frontend/package-lock.json
 coverage/
 backend/e2e-tareas.db
+test-output/
