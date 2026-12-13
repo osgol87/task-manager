@@ -825,3 +825,98 @@ Validaciones completadas:
 - `npm test`: 7 pruebas superadas
 - `npm run lint`: sin errores
 - `npm run build`: compilación correcta
+
+User: #attachment:copilot-instructions.md Genera las pruebas unitarias de los componentes 
+
+Copilot: Voy a comprobar el lockfile y la configuración de ESLint para elegir un runner de componentes compatible sin alterar el comportamiento existente.
+
+Find files matching `frontend/*lock*`
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/eslint.config.js"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/TareaForm.jsx"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/TareaItem.jsx"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/TareaList.jsx"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/FiltroTareas.jsx"
+}
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm install --save-dev vitest jsdom @testing-library/react
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Edit , , 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm test
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm run lint && npm run build
+
+Se generaron las pruebas unitarias de los componentes en `componentes.test.jsx`.
+
+Casos cubiertos:
+
+- Validación del título vacío
+- Normalización y envío del formulario
+- Visualización y acciones de `TareaItem`
+- Estado vacío y listado de `TareaList`
+- Cambio de filtros en `FiltroTareas`
+
+Se añadió Vitest con entorno `jsdom` mediante `vitest.config.js` y se actualizó `npm test`.
+
+Validaciones:
+
+- `npm test`: 7 pruebas de API + 6 pruebas de componentes superadas
+- `npm run lint`: sin errores
+- `npm run build`: compilación correcta
+
+User: #attachment:copilot-instructions.md Quiero que cada componente tenga su propia prueba unitaria en vez de tener un test general 
+
+Copilot: Voy a dividir la prueba general en un fichero por componente y mantener la configuración actual de Vitest.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/componentes.test.jsx"
+}
+
+Edit , , , , 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm test && npm run lint && npm run build
+
+Se dividió la prueba general en un fichero por componente:
+
+- `TareaForm.test.jsx`
+- `TareaItem.test.jsx`
+- `TareaList.test.jsx`
+- `FiltroTareas.test.jsx`
+
+Se eliminó `componentes.test.jsx`.
+
+Validaciones completadas:
+
+- `npm test`: 7 pruebas de API y 6 pruebas de componentes
+- `npm run lint`: sin errores
+- `npm run build`: compilación correcta
