@@ -154,13 +154,114 @@ class TareaServiceTest {
 		assertEquals(LocalDate.now().plusDays(1), resultado.getFechaLimite());
 	}
 
+	@Test
+	void actualizarDebeRechazarFechaLimiteAnteriorAHoy() {
+		Tarea tarea = nuevaTarea(LocalDate.now().plusDays(1));
+		TareaRequest solicitud = new TareaRequest(
+				"Nuevo título",
+				null,
+				null,
+				null,
+				LocalDate.now().minusDays(1));
+		when(tareaRepository.findById(1L)).thenReturn(Optional.of(tarea));
+
+		IllegalArgumentException excepcion = assertThrows(
+				IllegalArgumentException.class,
+				() -> tareaService.actualizar(1L, solicitud));
+
+		assertEquals(
+				"La fecha límite no puede ser anterior a la fecha actual",
+				excepcion.getMessage());
+		assertEquals("Tarea", tarea.getTitulo());
+		assertEquals(LocalDate.now().plusDays(1), tarea.getFechaLimite());
+		verify(tareaRepository, never()).save(any());
+	}
+
+	@Test
+	void actualizarDebeAceptarEdicionSinFechaLimiteEnSolicitud() {
+		Tarea tarea = nuevaTarea(LocalDate.now().minusDays(1));
+		TareaRequest solicitud = new TareaRequest(
+				"Nuevo título",
+				null,
+				null,
+				null,
+				null);
+		when(tareaRepository.findById(1L)).thenReturn(Optional.of(tarea));
+		when(tareaRepository.save(tarea)).thenReturn(tarea);
+
+		Tarea resultado = tareaService.actualizar(1L, solicitud);
+
+		assertEquals("Nuevo título", resultado.getTitulo());
+		assertEquals(null, resultado.getFechaLimite());
+		verify(tareaRepository).save(tarea);
+	}
+
+	@Test
+	void actualizarDebeAceptarMismaFechaLimitePasada() {
+		LocalDate fechaPasada = LocalDate.now().minusDays(1);
+		Tarea tarea = nuevaTarea(fechaPasada);
+		TareaRequest solicitud = new TareaRequest(
+				"Nuevo título",
+				null,
+				null,
+				null,
+				fechaPasada);
+		when(tareaRepository.findById(1L)).thenReturn(Optional.of(tarea));
+		when(tareaRepository.save(tarea)).thenReturn(tarea);
+
+		Tarea resultado = tareaService.actualizar(1L, solicitud);
+
+		assertEquals(fechaPasada, resultado.getFechaLimite());
+		verify(tareaRepository).save(tarea);
+	}
+
+	@Test
+	void actualizarDebeAceptarFechaLimiteDeHoy() {
+		Tarea tarea = nuevaTarea(LocalDate.now().plusDays(1));
+		TareaRequest solicitud = new TareaRequest(
+				"Tarea",
+				null,
+				null,
+				null,
+				LocalDate.now());
+		when(tareaRepository.findById(1L)).thenReturn(Optional.of(tarea));
+		when(tareaRepository.save(tarea)).thenReturn(tarea);
+
+		Tarea resultado = tareaService.actualizar(1L, solicitud);
+
+		assertEquals(LocalDate.now(), resultado.getFechaLimite());
+		verify(tareaRepository).save(tarea);
+	}
+
+	@Test
+	void actualizarDebeAceptarFechaLimiteFutura() {
+		Tarea tarea = nuevaTarea(LocalDate.now());
+		TareaRequest solicitud = new TareaRequest(
+				"Tarea",
+				null,
+				null,
+				null,
+				LocalDate.now().plusDays(1));
+		when(tareaRepository.findById(1L)).thenReturn(Optional.of(tarea));
+		when(tareaRepository.save(tarea)).thenReturn(tarea);
+
+		Tarea resultado = tareaService.actualizar(1L, solicitud);
+
+		assertEquals(LocalDate.now().plusDays(1), resultado.getFechaLimite());
+		verify(tareaRepository).save(tarea);
+	}
+
 	private Tarea nuevaTarea() {
+		return nuevaTarea(null);
+	}
+
+	private Tarea nuevaTarea(LocalDate fechaLimite) {
 		Tarea tarea = new Tarea(
 				"Tarea",
 				null,
 				Estado.PENDIENTE,
 				Prioridad.MEDIA,
-				null);
+				fechaLimite);
 		tarea.setId(1L);
 		tarea.setFechaCreacion(java.time.LocalDateTime.now());
 		tarea.setFechaActualizacion(java.time.LocalDateTime.now());

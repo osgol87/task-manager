@@ -37,7 +37,7 @@ public class TareaService {
 
 	@Transactional
 	public Tarea crear(TareaRequest solicitud) {
-		validarFechaLimiteAlCrear(solicitud.getFechaLimite());
+		validarFechaLimite(solicitud.getFechaLimite());
 
 		Tarea tarea = new Tarea(
 				solicitud.getTitulo().trim(),
@@ -51,6 +51,12 @@ public class TareaService {
 	@Transactional
 	public Tarea actualizar(Long id, TareaRequest solicitud) {
 		Tarea tarea = obtenerPorId(id);
+		LocalDate nuevaFechaLimite = solicitud.getFechaLimite();
+		if (nuevaFechaLimite != null
+				&& !nuevaFechaLimite.equals(tarea.getFechaLimite())) {
+			validarFechaLimite(nuevaFechaLimite);
+		}
+
 		tarea.setTitulo(solicitud.getTitulo().trim());
 		tarea.setDescripcion(solicitud.getDescripcion());
 		tarea.setEstado(solicitud.getEstado() != null
@@ -59,7 +65,7 @@ public class TareaService {
 		tarea.setPrioridad(solicitud.getPrioridad() != null
 				? solicitud.getPrioridad()
 				: Prioridad.MEDIA);
-		tarea.setFechaLimite(solicitud.getFechaLimite());
+		tarea.setFechaLimite(nuevaFechaLimite);
 		return tareaRepository.save(tarea);
 	}
 
@@ -117,7 +123,7 @@ public class TareaService {
 		}
 	}
 
-	private void validarFechaLimiteAlCrear(LocalDate fechaLimite) {
+	private void validarFechaLimite(LocalDate fechaLimite) {
 		if (fechaLimite != null && fechaLimite.isBefore(LocalDate.now())) {
 			throw new IllegalArgumentException(
 					"La fecha límite no puede ser anterior a la fecha actual");

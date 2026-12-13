@@ -511,3 +511,491 @@ Resumen: todos los pasos OK
 ```
 
 Los resultados quedaron en `test-output/`, incluyendo `resumen.txt`.
+
+User: #attachment:copilot-instructions.md Ejecuta las pruebas actuales de backend y frontend con cobertura, sin modificar nada. Resume en una tabla la cobertura de líneas y de ramas por paquete (backend) y por archivo (frontend), e indica las clases o archivos importantes que no tienen ninguna prueba. Guarda los informes en test-output/linea-base/.
+
+Copilot: Revisaré las instrucciones y las configuraciones de cobertura actuales; luego ejecutaré únicamente backend y frontend y copiaré sus informes a `test-output/linea-base/`.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build.gradle"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/vitest.config.js"
+}
+
+Ran terminal command: git --no-pager status --short && sha256sum backend/data/tareas.db
+
+Ran terminal command: cd backend && ./gradlew test jacocoTestReport
+
+Ran terminal command: cd frontend && npm run test:coverage
+
+Backend declaró las tareas como `UP-TO-DATE`; para garantizar una ejecución real repetiré las tareas con `--rerun-tasks` y después copiaré los informes generados.
+
+Ran terminal command: cd backend && ./gradlew test jacocoTestReport --rerun-tasks
+
+Find files matching `frontend/coverage/*`
+
+Find files matching `frontend/coverage/**/*.{html,json,xml}`
+
+Read , lines 1 to 2
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build/reports/jacoco/test/jacocoTestReport.xml",
+  "view_range": [
+    1,
+    2
+  ]
+}
+
+Read , lines 1 to 90
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/coverage/index.html",
+  "view_range": [
+    1,
+    90
+  ]
+}
+
+Ran terminal command: sha256sum backend/data/tareas.db
+
+Search for `<td class="file"|<td class="pic"|<td class="pct"|<td class="abs"`
+
+Read , lines 90 to 190
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/coverage/index.html",
+  "view_range": [
+    90,
+    190
+  ]
+}
+
+Read , lines 90 to 170
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/coverage/api/index.html",
+  "view_range": [
+    90,
+    170
+  ]
+}
+
+Read , lines 90 to 220
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/coverage/components/index.html",
+  "view_range": [
+    90,
+    220
+  ]
+}
+
+Ran terminal command: find frontend/coverage -maxdepth 3 -type f -print | sort
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+p='backend/build/reports/jacoco/test/jacocoTestReport.xml'
+root=ET.parse(p).getroot()
+for package in root.findall('package'):
+    name=package.attrib['name'].replace('/','.')
+    counters={c.attrib['type']:(int(c.attrib['covered']),int(c.attrib['missed'])) for c in package.findall('counter')}
+    print(name, 'LINE', counters.get('LINE'), 'BRANCH', counters.get('BRANCH'))
+print('\nCLASSES')
+for package in root.findall('package'):
+    for cls in package.findall('class'):
+        counters={c.attrib['type']:(int(c.attrib['covered']),int(c.attrib['missed'])) for c in cls.findall('counter')}
+        line=counters.get('LINE',(0,0))
+        if line[0]==0:
+            print(cls.attrib['name'], 'LINE', line, 'BRANCH', counters.get('BRANCH'))
+PY
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+  for cls in package.findall('class'):
+    counters={c.attrib['type']:(int(c.attrib['covered']),int(c.attrib['missed'])) for c in cls.findall('counter')}
+    line=counters.get('LINE',(0,0)); branch=counters.get('BRANCH')
+    print(f"{cls.attrib['name']}: lines {line[0]}/{line[0]+line[1]} ({100*line[0]/(line[0]+line[1]):.1f}%) branches {branch}")
+PY
+Tool execution failed with exit code 1
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+  for cls in package.findall('class'):
+    counters={c.attrib['type']:(int(c.attrib['covered']),int(c.attrib['missed'])) for c in cls.findall('counter')}
+    line=counters.get('LINE',(0,0)); branch=counters.get('BRANCH')
+    total=sum(line)
+    pct=(100*line[0]/total if total else None)
+    print(f"{cls.attrib['name']}: lines {line[0]}/{total} ({pct:.1f}% if pct is not None else 'n/a') branches {branch}")
+PY
+Tool execution failed with exit code 1
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+  for cls in package.findall('class'):
+    counters={c.attrib['type']:(int(c.attrib['covered']),int(c.attrib['missed'])) for c in cls.findall('counter')}
+    line=counters.get('LINE',(0,0)); branch=counters.get('BRANCH')
+    total=sum(line)
+    pct=f'{100*line[0]/total:.1f}%' if total else 'n/a'
+    print(f"{cls.attrib['name']}: lines {line[0]}/{total} ({pct}) branches {branch}")
+PY
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+    name=package.attrib['name'].replace('/','.')
+    out=[]
+    for typ in ('LINE','BRANCH'):
+      c=package.find("counter[@type='%s']"%typ)
+      if c is None: out.append('n/a')
+      else:
+        covered=int(c.attrib['covered']); missed=int(c.attrib['missed']); total=covered+missed
+        out.append(f'{100*covered/total:.1f}% ({covered}/{total})')
+    print(name, '|', out[0], '|', out[1])
+PY
+
+Ran terminal command: rm -rf test-output/linea-base && mkdir -p test-output/linea-base/backend test-output/linea-base/frontend && cp -R backend/build/reports/jacoco/test/. test-output/linea-base/backend/ && cp -R frontend/coverage/. test-output/linea-base/frontend/
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/test-output/linea-base"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/test-output/linea-base/backend"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/test-output/linea-base/frontend"
+}
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && sha256sum backend/data/tareas.db
+
+Search for `<testsuite`
+
+Ejecuté backend y frontend con cobertura, sin modificar código fuente.
+
+## Resultado de pruebas
+
+- Backend: 8 pruebas, 0 fallos.
+- Frontend: 5 archivos, 14 pruebas, 0 fallos.
+- `backend/data/tareas.db` mantuvo el checksum:
+  `ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68`
+
+## Cobertura backend por paquete
+
+| Paquete | Líneas | Ramas |
+|---|---:|---:|
+| `com.gestortareas.tareas` | 33,3% (1/3) | N/A |
+| `com.gestortareas.tareas.config` | 100% (8/8) | N/A |
+| `com.gestortareas.tareas.controller` | 25,0% (3/12) | N/A |
+| `com.gestortareas.tareas.dto` | 37,5% (12/32) | N/A |
+| `com.gestortareas.tareas.exception` | 15,0% (3/20) | 0% (0/2) |
+| `com.gestortareas.tareas.model` | 78,4% (40/51) | 40% (4/10) |
+| `com.gestortareas.tareas.repository` | N/A | N/A |
+| `com.gestortareas.tareas.service` | 70,5% (43/61) | 47,5% (19/40) |
+
+## Cobertura frontend por archivo
+
+| Archivo | Líneas | Ramas |
+|---|---:|---:|
+| `src/api/tareasApi.js` | 100% (23/23) | 66,66% (12/18) |
+| `src/components/FiltroTareas.jsx` | 100% (2/2) | 100% (0/0 ramas) |
+| `src/components/TareaForm.jsx` | 84% (21/25) | 57,69% (15/26) |
+| `src/components/TareaItem.jsx` | 100% (4/4) | 100% (4/4) |
+| `src/components/TareaList.jsx` | 100% (4/4) | 100% (2/2) |
+
+Cobertura global frontend: líneas 93,1% (54/58), ramas 66% (33/50).
+
+## Clases/archivos importantes sin prueba específica
+
+- `EstadoRequest.java`: 0% de líneas.
+- `GlobalExceptionHandler.java`: 5,6% de líneas; no hay prueba de sus respuestas.
+- `TareaController.java`: 25% de líneas; no hay pruebas de endpoints.
+- `TareaRepository.java`: interfaz sin líneas ejecutables y sin prueba de repositorio.
+- `App.jsx`: no aparece en el informe y no tiene prueba.
+- `main.jsx`: no aparece en el informe y no tiene prueba.
+
+Informes guardados en `test-output/linea-base/`:
+
+- `Informe JaCoCo XML`
+- `Informe HTML frontend`
+
+User: #attachment:copilot-instructions.md Contexto: lee .github/copilot-instructions.md, model/Tarea.java y dto/TareaRequest.java. Spring Boot 4.2, Java 21, JUnit 5.
+Genera pruebas unitarias, sin arrancar Spring, en src/test/java/.../model y .../dto:
+1. TareaTest: estaVencida() con fecha límite pasada, de hoy y futura, sin fecha límite, y con estado COMPLETADA (no debe considerarse vencida).
+2. TareaRequestTest: valida con Validator de Bean Validation. Casos: título nulo, vacío, de solo espacios, de 1, 100 y 101 caracteres; fecha límite de ayer, de hoy y de mañana; solicitud completamente válida.
+Usa nombres de prueba que describan el comportamiento, estructura Preparar-Ejecutar-Comprobar y fechas relativas a LocalDate.now(). No modifiques código de producción. Si una prueba revela un fallo real, no lo corrijas: indícamelo. Ejecuta ./gradlew test y muéstrame el resultado.
+
+Copilot: Leeré el modelo, el DTO y las pruebas actuales para añadir casos unitarios con las anotaciones reales de Bean Validation, sin arrancar Spring ni tocar producción.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/model/Tarea.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/dto/TareaRequest.java"
+}
+
+Find files matching `backend/src/test/java/com/gestortareas/tareas/{model,dto}/**/*`
+
+Search for `jakarta.validation|Validator|Validation`
+
+El DTO no tiene ninguna restricción de fecha, así que la prueba de “ayer” debería revelar una falta real de validación Bean Validation. La añadiré como expectativa correcta, sin cambiar producción, y ejecutaré toda la suite para mostrar ese fallo.
+
+Edit , 
+
+Ran terminal command: cd backend && ./gradlew test
+Tool execution failed with exit code 1
+
+La suite encontró exactamente el fallo esperado: `TareaRequest` acepta una fecha límite de ayer porque no tiene restricción Bean Validation para fechas pasadas. Revisaré el informe y el diff final para confirmar que solo se añadieron pruebas.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build/test-results/test/TEST-com.gestortareas.tareas.dto.TareaRequestTest.xml"
+}
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/model/TareaTest.java backend/src/test/java/com/gestortareas/tareas/dto/TareaRequestTest.java
+
+Ran terminal command: sha256sum backend/data/tareas.db
+
+Añadidas pruebas unitarias sin arrancar Spring:
+
+- `TareaTest.java`: 5 casos para `estaVencida()`.
+- `TareaRequestTest.java`: 10 casos con `Validator` de Bean Validation.
+
+Resultado de `./gradlew test`:
+
+```text
+23 pruebas ejecutadas
+22 aprobadas
+1 fallida
+BUILD FAILED
+```
+
+Fallo real detectado:
+
+```text
+debeRechazarFechaLimiteDeAyer
+expected: <1> but was: <0>
+```
+
+`TareaRequest.java` no tiene una restricción Bean Validation para impedir fechas anteriores a hoy. Por tanto, `Validator` acepta una fecha límite de ayer.
+
+No se modificó código de producción. El checksum de `backend/data/tareas.db` permaneció intacto.
+
+User: La prueba debeRechazarFechaLimiteDeAyer de TareaRequestTest falla porque
+TareaRequest no tiene una restricción de fecha. Antes de cambiar nada:
+1. Dime en qué clase y método se aplica hoy la regla "la fecha límite no puede ser anterior a hoy" (puede estar solo en TareaService).
+2. Si la regla está en el servicio, elimina ese caso de TareaRequestTest y comprueba que TareaServiceTest ya lo cubre para crear y para editar. Si falta alguno, añádelo.
+3. Si la regla no se aplica en ningún sitio, no cambies código de producción: explícame el defecto y propón la corrección.
+Ejecuta ./gradlew test y muéstrame el resultado.
+
+Copilot: Revisaré primero dónde se aplica la regla de fecha y qué casos cubren las pruebas de servicio antes de modificar cualquier test.
+
+Search for `fechaLimite|fecha límite|LocalDate\.now`
+
+Search for `fechaLimite|fecha límite|LocalDate\.now`
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/service/TareaService.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/test/java/com/gestortareas/tareas/dto/TareaRequestTest.java"
+}
+
+La regla está solo en `TareaService.validarFechaLimiteAlCrear()`, llamada por `crear()`. `actualizar()` no la aplica; eliminaré el caso Bean Validation y añadiré la prueba de edición que falta, que debería revelar esa inconsistencia.
+
+Edit , 
+
+Ran terminal command: cd backend && ./gradlew test
+Tool execution failed with exit code 1
+
+La nueva prueba confirma el defecto: `actualizar()` acepta una fecha pasada y guarda la tarea. Revisaré el detalle del fallo y verificaré que el cambio quedó limitado a pruebas.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build/test-results/test/TEST-com.gestortareas.tareas.service.TareaServiceTest.xml"
+}
+
+Ran terminal command: git --no-pager diff --check && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/dto/TareaRequestTest.java backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java
+
+Ran terminal command: sha256sum backend/data/tareas.db
+
+La regla se aplica actualmente en:
+
+- Clase: `TareaService`
+- Método: `validarFechaLimiteAlCrear(LocalDate)`
+- Se invoca desde `crear(TareaRequest)`.
+
+`actualizar(TareaRequest)` no llama a esa validación.
+
+Cambios realizados solo en pruebas:
+
+- Eliminado `debeRechazarFechaLimiteDeAyer` de `TareaRequestTest`.
+- Confirmado que `crearDebeRechazarFechaLimiteAnteriorAHoy()` ya cubre creación.
+- Añadido `actualizarDebeRechazarFechaLimiteAnteriorAHoy()` para edición.
+
+Resultado de `./gradlew test`:
+
+```text
+23 pruebas ejecutadas
+22 aprobadas
+1 fallida
+BUILD FAILED
+```
+
+La prueba añadida falla porque:
+
+```text
+Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+```
+
+Defecto detectado: `actualizar()` acepta y guarda una fecha límite anterior a hoy. No se corrigió código de producción.
+
+Corrección propuesta: hacer que `actualizar()` invoque la validación de fecha límite antes de modificar o guardar la tarea, reutilizando la regla existente o una validación compartida.
+
+User: Contexto: lee .github/copilot-instructions.md, service/TareaService.java y service/TareaServiceTest.java. Spring Boot 4.2, Java 21.
+Defecto confirmado: actualizar() acepta una fecha límite anterior a hoy, mientras que crear() la rechaza con validarFechaLimiteAlCrear(). Corrígelo con esta regla de negocio:
+- Al editar, la fecha límite solo se valida si cambia respecto a la que tiene guardada la tarea. Si se envía la misma fecha, o no se envía fecha, no se valida.
+- Si cambia y la nueva fecha es anterior a hoy, lanza la misma excepción y el mismo mensaje que usa crear().
+- Reutiliza la validación existente (extrae un método común si hace falta) en lugar de duplicar la regla.
+- Valida antes de modificar la entidad y antes de llamar a save.
+Pruebas (en TareaServiceTest, mismo estilo que las existentes, con fechas relativas a LocalDate.now()):
+1. Mantén actualizarDebeRechazarFechaLimiteAnteriorAHoy(): una tarea con fecha futura se edita con fecha de ayer y debe lanzar la excepción sin guardar.
+2. Añade: editar el título de una tarea cuya fecha límite ya venció, sin cambiar la fecha, se guarda sin error.
+3. Añade: editar una tarea vencida enviando la misma fecha pasada se guarda sin error.
+4. Añade: cambiar la fecha límite de una tarea a hoy y a una fecha futura se acepta.
+5. Añade: cambiar de una fecha futura a una pasada se rechaza (caso 1) y verifica con Mockito que no se llama a save.
+Restricciones: no modifiques otros archivos de producción, no elimines pruebas existentes y no toques backend/data/tareas.db. Si algún caso del servicio contradice esta regla, indícamelo antes de cambiarlo.
+Ejecuta ./gradlew test jacocoTestReport, muéstrame el resultado completo y confirma con sha256sum que data/tareas.db no cambió.
+
+Copilot: Revisaré el servicio y sus pruebas actuales para confirmar que no hay otro caso contradictorio; después haré el cambio mínimo en `TareaService` y ampliaré solo `TareaServiceTest`.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/service/TareaService.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java"
+}
+
+Search for `actualizar\(|validarFechaLimite|fecha límite|fechaLimite`
+
+Ran terminal command: git --no-pager status --short && sha256sum backend/data/tareas.db
+
+No hay otro caso de servicio que contradiga la regla: la única inconsistencia es el defecto confirmado en `actualizar()`. Implementaré una validación común y haré que `actualizar()` la invoque solo para una fecha nueva no nula que difiera de la almacenada, antes de mutar la entidad.
+
+Edit , 
+
+Ran terminal command: cd backend && ./gradlew test jacocoTestReport
+
+Las pruebas y JaCoCo finalizaron correctamente. Haré la comprobación final del total de pruebas, el informe generado, el diff y el checksum de la base de desarrollo.
+
+Search for `<testsuite`
+
+Find files matching `backend/build/reports/jacoco/test/**/*`
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- backend/src/main/java/com/gestortareas/tareas/service/TareaService.java backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java
+
+Ran terminal command: sha256sum backend/data/tareas.db
+
+Read , lines 1 to 70
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build/reports/jacoco/test/html/index.html",
+  "view_range": [
+    1,
+    70
+  ]
+}
+
+Corregido en `TareaService.java`:
+
+- Se extrajo `validarFechaLimite()` para reutilizarla en `crear()` y `actualizar()`.
+- `actualizar()` valida solo si la nueva fecha es no nula y diferente de la almacenada.
+- La validación ocurre antes de modificar la entidad y antes de `save()`.
+
+Añadidos casos en `TareaServiceTest.java`:
+
+- Fecha futura → ayer: rechaza, no modifica la entidad y no guarda.
+- Fecha vencida + solicitud sin fecha: acepta.
+- Misma fecha vencida: acepta.
+- Cambio a hoy: acepta.
+- Cambio a fecha futura: acepta.
+
+Resultado de `./gradlew test jacocoTestReport`:
+
+```text
+BUILD SUCCESSFUL
+27 pruebas ejecutadas
+0 fallos
+0 errores
+```
+
+Desglose:
+
+```text
+TareaServiceTest         12 pruebas
+TareaRequestTest          9 pruebas
+TareaTest                 5 pruebas
+TareasApplicationTests    1 prueba
+```
+
+JaCoCo:
+
+```text
+Instrucciones: 62%
+Ramas:         62%
+```
+
+Informes:
+
+- `JaCoCo HTML`
+- `JaCoCo XML`
+
+Checksum de `backend/data/tareas.db`:
+
+```text
+ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
+```
+
+El checksum no cambió.
