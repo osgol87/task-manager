@@ -707,3 +707,57 @@ Casos cubiertos:
 Se utilizaron Mockito y JUnit 5, sin añadir dependencias nuevas.
 
 Validación completada con `./gradlew test`: **BUILD SUCCESSFUL**, 8 pruebas ejecutadas.
+
+User: #attachment:copilot-instructions.md Genera tareasApi del frontend que permita comunicarse con el backedn y crea sus pruebas unitarias
+
+Copilot: Voy a revisar el stack frontend y la configuración de pruebas para crear `tareasApi.js` y sus pruebas con el runner existente.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/vite.config.js"
+}
+
+Find files matching `frontend/src/**/*`
+
+Find files matching `frontend/**/*.{test,spec}.{js,jsx}`
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/App.jsx"
+}
+
+Edit , , , 
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm test && npm run build
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/eslint.config.js"
+}
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm run lint
+
+Se creó la capa de comunicación del frontend:
+
+- `tareasApi.js`: funciones para listar, obtener, crear, actualizar, cambiar estado y eliminar tareas.
+- `tareasApi.test.js`: 7 pruebas unitarias con `node:test`.
+- `package.json`: añadido el script `npm test`.
+- `vite.config.js`: proxy `/api` hacia `http://localhost:8080`.
+
+La API:
+
+- Construye parámetros de consulta con `URLSearchParams`
+- Envía JSON mediante `fetch`
+- Conserva el mensaje de error enviado por el backend
+- Devuelve `null` ante respuestas `204`
+
+Validaciones completadas:
+
+- `npm test`: **7 pruebas superadas**
+- `npm run build`: **BUILD SUCCESSFUL**
+- `npm run lint`: **sin errores**
