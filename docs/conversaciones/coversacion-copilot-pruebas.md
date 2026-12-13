@@ -18,8 +18,6 @@ Completed with input: {
   "path": "/Users/osgol/repo/task-manager/backend/build.gradle"
 }
 
-Find files matching `backend/src/test/**/*`
-
 Read 
 Completed with input: {
   "path": "/Users/osgol/repo/task-manager/backend/src/main/resources/application.yaml"
@@ -29,6 +27,8 @@ Read
 Completed with input: {
   "path": "/Users/osgol/repo/task-manager/backend/src/main/resources/schema.sql"
 }
+
+Find files matching `backend/src/test/**/*`
 
 Read 
 Completed with input: {
@@ -52,9 +52,9 @@ Ran terminal command: cd backend && ./gradlew test jacocoTestReport && sha256sum
 
 Las pruebas y el informe finalizaron correctamente; ahora voy a verificar los artefactos XML/HTML, el total de pruebas y que el diff no introduce problemas de formato.
 
-Find files matching `backend/build/reports/jacoco/test/**/*`
-
 Search for `<testsuite`
+
+Find files matching `backend/build/reports/jacoco/test/**/*`
 
 Ran terminal command: git --no-pager diff --check && git --no-pager diff -- backend/build.gradle backend/src/test/java/com/gestortareas/tareas/TareasApplicationTests.java backend/src/test/resources/application-test.yaml
 
@@ -125,7 +125,7 @@ El checksum de `backend/data/tareas.db` fue idéntico antes y después:
 ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
 ```
 
-User: #attachment:copilot-instructions.md Objetivo: medir la cobertura de los componentes y del cliente de la API.
+User: `copilot-instructions.md` Objetivo: medir la cobertura de los componentes y del cliente de la API.
 Contexto: lee .github/copilot-instructions.md y frontend/package.json. El
 frontend usa React con Vite; las pruebas del cliente de la API usan node:test y las de los componentes usan Vitest con jsdom.
 1. Añade cobertura con Vitest (proveedor v8), con versión exacta en package.json, un script "test:coverage" y un informe HTML en frontend/coverage/.
@@ -169,9 +169,9 @@ Completed with input: {
   "path": "/Users/osgol/repo/task-manager/frontend/src/components/TareaList.test.jsx"
 }
 
-Find files matching `frontend/package-lock.json`
-
 Search for `from 'vitest'|from "vitest"`
+
+Find files matching `frontend/package-lock.json`
 
 El único test `node:test` usa APIs compatibles con Vitest y no necesita mocks especiales. Lo migraré al mismo runner, ampliaré el include a API+componentes y configuraré cobertura V8 con reporte HTML en `frontend/coverage/`.
 
@@ -203,11 +203,11 @@ Ran terminal command: git --no-pager diff --check && git --no-pager diff -- fron
 
 Ran terminal command: cd frontend && npm test
 
+Search for `node:test`
+
 Search for `@vitest/coverage-v8`
 
 Ran terminal command: git --no-pager status --short && git --no-pager diff --stat
-
-Search for `node:test`
 
 Configuración completada:
 
@@ -239,7 +239,7 @@ Informe HTML: `frontend/coverage/index.html`
 
 También se verificó `npm test`: las mismas 5 suites y 14 pruebas pasan bajo el único runner Vitest.
 
-User: #attachment:copilot-instructions.md Objetivo: poder ejecutar recorridos de usuario completos con frontend y backend reales.
+User: `copilot-instructions.md` Objetivo: poder ejecutar recorridos de usuario completos con frontend y backend reales.
 Configura pruebas de extremo a extremo con Playwright en la carpeta e2e/. Si hace falta un generador oficial, indícame el comando exacto y ejecútalo en la terminal.
 1. Usa un solo navegador (Chromium) y una versión exacta de @playwright/test.
 2. La configuración debe arrancar el backend (./gradlew bootRun en backend/, con SPRING_DATASOURCE_URL apuntando a una base de datos propia de E2E, nunca data/tareas.db) y el frontend (npm run dev), y esperar a que ambos respondan.
@@ -314,10 +314,6 @@ Ran terminal command: cd e2e && npm test
 
 La prueba pasó. Haré una comprobación final de checksum, versión exacta en el lockfile y diff para confirmar que la base de desarrollo no cambió y que solo se añadió configuración E2E.
 
-Ran terminal command: sha256sum backend/data/tareas.db && git --no-pager diff --check && git --no-pager status --short
-
-Search for `@playwright/test|"version": "1.66.0"`
-
 Read 
 Completed with input: {
   "path": "/Users/osgol/repo/task-manager/e2e/playwright.config.js"
@@ -333,6 +329,10 @@ Completed with input: {
   "path": "/Users/osgol/repo/task-manager/e2e/utils/limpiarTareas.js"
 }
 
+Search for `@playwright/test|"version": "1.66.0"`
+
+Ran terminal command: sha256sum backend/data/tareas.db && git --no-pager diff --check && git --no-pager status --short
+
 Read 
 Completed with input: {
   "path": "/Users/osgol/repo/task-manager/e2e"
@@ -340,7 +340,11 @@ Completed with input: {
 
 Edit 
 
-Search Tools
+Search tools
+Completed with input: {
+  "query": "rename chat conversation title",
+  "limit": 5
+}
 
 La configuración E2E está lista; ajustaré el título de la conversación para que refleje el objetivo actual.
 
@@ -396,7 +400,7 @@ ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
 
 No se modificó código de producción.
 
-User: #attachment:copilot-instructions.md Crea scripts/ejecutar-pruebas.sh (y, de forma opcional, su versión .bat) que, desde la raíz del repositorio:
+User: `copilot-instructions.md` Crea scripts/ejecutar-pruebas.sh (y, de forma opcional, su versión .bat) que, desde la raíz del repositorio:
 1. Instale las dependencias del frontend y de e2e y los navegadores de Playwright.
 2. Ejecute las pruebas del backend con cobertura.
 3. Ejecute las pruebas del frontend con cobertura.
@@ -427,12 +431,12 @@ Completed with input: {
 
 Read 
 Completed with input: {
-  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+  "path": "/Users/osgol/repo/task-manager/e2e/package.json"
 }
 
 Read 
 Completed with input: {
-  "path": "/Users/osgol/repo/task-manager/e2e/package.json"
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
 }
 
 Find files matching `scripts/**/*`
@@ -458,18 +462,17 @@ Completed with input: {
 Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- README.md .gitignore scripts/ejecutar-pruebas.sh
 
 Ran terminal command: bash -c 'set -uo pipefail; if false | tee /tmp/task-manager-pipe-check.log; then echo ok; else local codigo="${PIPESTATUS[0]}"; echo "codigo=$codigo"; fi'
-Tool execution failed with exit code 127
 
 Ran terminal command: bash -c 'set -uo pipefail; f(){ if false | tee /tmp/task-manager-pipe-check.log; then echo ok; else local codigo="${PIPESTATUS[0]}"; echo "codigo=$codigo"; fi }; f'
-
-Ran terminal command: git --no-pager diff --summary && git ls-files e2e scripts test-output
-
-Ran terminal command: find test-output -maxdepth 3 -type f -print | sort
 
 Read 
 Completed with input: {
   "path": "/Users/osgol/repo/task-manager/scripts/ejecutar-pruebas.sh"
 }
+
+Ran terminal command: find test-output -maxdepth 3 -type f -print | sort
+
+Ran terminal command: git --no-pager diff --summary && git ls-files e2e scripts test-output
 
 Edit , 
 
@@ -512,7 +515,7 @@ Resumen: todos los pasos OK
 
 Los resultados quedaron en `test-output/`, incluyendo `resumen.txt`.
 
-User: #attachment:copilot-instructions.md Ejecuta las pruebas actuales de backend y frontend con cobertura, sin modificar nada. Resume en una tabla la cobertura de líneas y de ramas por paquete (backend) y por archivo (frontend), e indica las clases o archivos importantes que no tienen ninguna prueba. Guarda los informes en test-output/linea-base/.
+User: `copilot-instructions.md` Ejecuta las pruebas actuales de backend y frontend con cobertura, sin modificar nada. Resume en una tabla la cobertura de líneas y de ramas por paquete (backend) y por archivo (frontend), e indica las clases o archivos importantes que no tienen ninguna prueba. Guarda los informes en test-output/linea-base/.
 
 Copilot: Revisaré las instrucciones y las configuraciones de cobertura actuales; luego ejecutaré únicamente backend y frontend y copiaré sus informes a `test-output/linea-base/`.
 
@@ -546,9 +549,14 @@ Backend declaró las tareas como `UP-TO-DATE`; para garantizar una ejecución re
 
 Ran terminal command: cd backend && ./gradlew test jacocoTestReport --rerun-tasks
 
-Find files matching `frontend/coverage/*`
-
-Find files matching `frontend/coverage/**/*.{html,json,xml}`
+Read , lines 1 to 90
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/coverage/index.html",
+  "view_range": [
+    1,
+    90
+  ]
+}
 
 Read , lines 1 to 2
 Completed with input: {
@@ -559,14 +567,9 @@ Completed with input: {
   ]
 }
 
-Read , lines 1 to 90
-Completed with input: {
-  "path": "/Users/osgol/repo/task-manager/frontend/coverage/index.html",
-  "view_range": [
-    1,
-    90
-  ]
-}
+Find files matching `frontend/coverage/*`
+
+Find files matching `frontend/coverage/**/*.{html,json,xml}`
 
 Ran terminal command: sha256sum backend/data/tareas.db
 
@@ -581,21 +584,21 @@ Completed with input: {
   ]
 }
 
-Read , lines 90 to 170
-Completed with input: {
-  "path": "/Users/osgol/repo/task-manager/frontend/coverage/api/index.html",
-  "view_range": [
-    90,
-    170
-  ]
-}
-
 Read , lines 90 to 220
 Completed with input: {
   "path": "/Users/osgol/repo/task-manager/frontend/coverage/components/index.html",
   "view_range": [
     90,
     220
+  ]
+}
+
+Read , lines 90 to 170
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/coverage/api/index.html",
+  "view_range": [
+    90,
+    170
   ]
 }
 
@@ -627,7 +630,6 @@ for package in root.findall('package'):
     line=counters.get('LINE',(0,0)); branch=counters.get('BRANCH')
     print(f"{cls.attrib['name']}: lines {line[0]}/{line[0]+line[1]} ({100*line[0]/(line[0]+line[1]):.1f}%) branches {branch}")
 PY
-Tool execution failed with exit code 1
 
 Ran terminal command: python - <<'PY'
 import xml.etree.ElementTree as ET
@@ -640,7 +642,6 @@ for package in root.findall('package'):
     pct=(100*line[0]/total if total else None)
     print(f"{cls.attrib['name']}: lines {line[0]}/{total} ({pct:.1f}% if pct is not None else 'n/a') branches {branch}")
 PY
-Tool execution failed with exit code 1
 
 Ran terminal command: python - <<'PY'
 import xml.etree.ElementTree as ET
@@ -738,7 +739,7 @@ Informes guardados en `test-output/linea-base/`:
 - `Informe JaCoCo XML`
 - `Informe HTML frontend`
 
-User: #attachment:copilot-instructions.md Contexto: lee .github/copilot-instructions.md, model/Tarea.java y dto/TareaRequest.java. Spring Boot 4.2, Java 21, JUnit 5.
+User: `copilot-instructions.md` Contexto: lee .github/copilot-instructions.md, model/Tarea.java y dto/TareaRequest.java. Spring Boot 4.2, Java 21, JUnit 5.
 Genera pruebas unitarias, sin arrancar Spring, en src/test/java/.../model y .../dto:
 1. TareaTest: estaVencida() con fecha límite pasada, de hoy y futura, sin fecha límite, y con estado COMPLETADA (no debe considerarse vencida).
 2. TareaRequestTest: valida con Validator de Bean Validation. Casos: título nulo, vacío, de solo espacios, de 1, 100 y 101 caracteres; fecha límite de ayer, de hoy y de mañana; solicitud completamente válida.
@@ -770,7 +771,6 @@ El DTO no tiene ninguna restricción de fecha, así que la prueba de “ayer” 
 Edit , 
 
 Ran terminal command: cd backend && ./gradlew test
-Tool execution failed with exit code 1
 
 La suite encontró exactamente el fallo esperado: `TareaRequest` acepta una fecha límite de ayer porque no tiene restricción Bean Validation para fechas pasadas. Revisaré el informe y el diff final para confirmar que solo se añadieron pruebas.
 
@@ -779,9 +779,9 @@ Completed with input: {
   "path": "/Users/osgol/repo/task-manager/backend/build/test-results/test/TEST-com.gestortareas.tareas.dto.TareaRequestTest.xml"
 }
 
-Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/model/TareaTest.java backend/src/test/java/com/gestortareas/tareas/dto/TareaRequestTest.java
-
 Ran terminal command: sha256sum backend/data/tareas.db
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/model/TareaTest.java backend/src/test/java/com/gestortareas/tareas/dto/TareaRequestTest.java
 
 Añadidas pruebas unitarias sin arrancar Spring:
 
@@ -817,10 +817,6 @@ Ejecuta ./gradlew test y muéstrame el resultado.
 
 Copilot: Revisaré primero dónde se aplica la regla de fecha y qué casos cubren las pruebas de servicio antes de modificar cualquier test.
 
-Search for `fechaLimite|fecha límite|LocalDate\.now`
-
-Search for `fechaLimite|fecha límite|LocalDate\.now`
-
 Read 
 Completed with input: {
   "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/service/TareaService.java"
@@ -836,12 +832,15 @@ Completed with input: {
   "path": "/Users/osgol/repo/task-manager/backend/src/test/java/com/gestortareas/tareas/dto/TareaRequestTest.java"
 }
 
+Search for `fechaLimite|fecha límite|LocalDate\.now`
+
+Search for `fechaLimite|fecha límite|LocalDate\.now`
+
 La regla está solo en `TareaService.validarFechaLimiteAlCrear()`, llamada por `crear()`. `actualizar()` no la aplica; eliminaré el caso Bean Validation y añadiré la prueba de edición que falta, que debería revelar esa inconsistencia.
 
 Edit , 
 
 Ran terminal command: cd backend && ./gradlew test
-Tool execution failed with exit code 1
 
 La nueva prueba confirma el defecto: `actualizar()` acepta una fecha pasada y guarda la tarea. Revisaré el detalle del fallo y verificaré que el cambio quedó limitado a pruebas.
 
@@ -850,9 +849,9 @@ Completed with input: {
   "path": "/Users/osgol/repo/task-manager/backend/build/test-results/test/TEST-com.gestortareas.tareas.service.TareaServiceTest.xml"
 }
 
-Ran terminal command: git --no-pager diff --check && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/dto/TareaRequestTest.java backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java
-
 Ran terminal command: sha256sum backend/data/tareas.db
+
+Ran terminal command: git --no-pager diff --check && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/dto/TareaRequestTest.java backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java
 
 La regla se aplica actualmente en:
 
@@ -931,13 +930,13 @@ Ran terminal command: cd backend && ./gradlew test jacocoTestReport
 
 Las pruebas y JaCoCo finalizaron correctamente. Haré la comprobación final del total de pruebas, el informe generado, el diff y el checksum de la base de desarrollo.
 
-Search for `<testsuite`
-
 Find files matching `backend/build/reports/jacoco/test/**/*`
 
-Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- backend/src/main/java/com/gestortareas/tareas/service/TareaService.java backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java
+Search for `<testsuite`
 
 Ran terminal command: sha256sum backend/data/tareas.db
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- backend/src/main/java/com/gestortareas/tareas/service/TareaService.java backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java
 
 Read , lines 1 to 70
 Completed with input: {
@@ -999,3 +998,155 @@ ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
 ```
 
 El checksum no cambió.
+
+User: Contexto: lee service/TareaService.java y src/test/.../service/TareaServiceTest.java.
+1. Haz una lista de los métodos y ramas del servicio que las 8 pruebas actuales no ejercitan (eliminar, cambio de estado, filtros combinados, orden, error por identificador inexistente, fecha límite pasada al editar).
+2. Genera solo las pruebas que falten, con Mockito, en el mismo estilo del archivo.
+3. Verifica en cada prueba las interacciones relevantes con el repositorio (por ejemplo, que no se llama a save cuando la validación falla).
+Ejecuta ./gradlew test jacocoTestReport y dime cuánto sube la cobertura del servicio.
+
+Copilot: Voy a comparar el servicio con el archivo de pruebas actual y el snapshot adjunto para identificar exactamente las ramas pendientes antes de añadir casos.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/service/TareaService.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/Library/Application Support/Code/agentSessionData/20edfe16-0c95-4c94-a62d-f8461d682e0b/attachments/204538d8-5ade-4165-a9ea-447a7af76b0b/file_TareaServiceTest.java"
+}
+
+Search for `@Test|void `
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/repository/TareaRepository.java"
+}
+
+Ran terminal command: cd backend && ./gradlew test jacocoTestReport --rerun-tasks
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+  if package.attrib['name']=='com/gestortareas/tareas/service':
+    for cls in package.findall('class'):
+      if cls.attrib['name'].endswith('TareaService'):
+        for counter in cls.findall('counter'):
+          print(counter.attrib)
+        print('LINES')
+        for line in cls.findall('method'):
+          pass
+        source=package.find("sourcefile[@name='TareaService.java']")
+        for line in source.findall('line'):
+          if int(line.attrib['mb'])>0:
+            print(line.attrib)
+PY
+
+Ran terminal command: nl -ba backend/src/main/java/com/gestortareas/tareas/service/TareaService.java | sed -n '80,135p'
+
+El archivo actual contiene 12 pruebas, no 8; las categorías ya cubiertas (`cambiarEstado`, error de `obtenerPorId` y fecha pasada al editar) no se duplicarán. Añadiré solo ramas pendientes: eliminar, filtros por estado/prioridad/todos, texto sin filtros y en blanco, cada variante de orden, y creación sin fecha límite.
+
+Edit 
+
+Ran terminal command: cd backend && ./gradlew test jacocoTestReport
+
+Las 25 pruebas de servicio pasan. Ahora extraeré la cobertura nueva y compararé con el baseline que acabamos de ejecutar antes de añadir casos.
+
+Ran terminal command: sha256sum backend/data/tareas.db
+
+Search for `<testsuite`
+
+Ran terminal command: git --no-pager diff --check && git --no-pager diff --stat && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/service/TareaServiceTest.java
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+  if package.attrib['name']=='com/gestortareas/tareas/service':
+    cls=package.find("class[@name='com/gestortareas/tareas/service/TareaService']")
+    for counter in cls.findall('counter'):
+      typ=counter.attrib['type']; cov=int(counter.attrib['covered']); miss=int(counter.attrib['missed']); total=cov+miss
+      print(f'{typ}: {100*cov/total:.1f}% ({cov}/{total})')
+PY
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+  if package.attrib['name']=='com/gestortareas/tareas/service':
+    source=package.find("sourcefile[@name='TareaService.java']")
+    for line in source.findall('line'):
+      if int(line.attrib['mb'])>0:
+        print(line.attrib)
+PY
+
+La cobertura quedó en 100% de líneas/instrucciones y 97,7% de ramas; la única rama pendiente es el filtro de prioridad dentro de una búsqueda por texto con estado nulo. Añadiré ese caso específico y volveré a ejecutar.
+
+Edit 
+
+Ran terminal command: cd backend && ./gradlew test jacocoTestReport
+
+Search for `<testsuite`
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && sha256sum backend/data/tareas.db
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+  if package.attrib['name']=='com/gestortareas/tareas/service':
+    cls=package.find("class[@name='com/gestortareas/tareas/service/TareaService']")
+    for counter in cls.findall('counter'):
+      typ=counter.attrib['type']; cov=int(counter.attrib['covered']); miss=int(counter.attrib['missed']); total=cov+miss
+      print(f'{typ}: {100*cov/total:.1f}% ({cov}/{total})')
+PY
+
+Añadidas solo las pruebas faltantes en `TareaServiceTest.java`. El archivo actual tenía 12 pruebas; no duplicé los casos ya presentes para cambio de estado, identificador inexistente ni fecha pasada al editar.
+
+Ramas pendientes cubiertas:
+
+- `eliminar`: tarea encontrada y identificador inexistente.
+- Filtros: estado solamente, prioridad solamente y todas las tareas.
+- Texto: texto en blanco, sin filtros y filtro solo por prioridad.
+- Orden: título, fecha límite, fecha actualización, orden vacío y orden desconocido.
+- Validación: creación sin fecha límite.
+
+Interacciones verificadas con Mockito:
+
+- `delete()` se llama solo cuando existe la tarea.
+- `delete()` y `save()` no se llaman ante identificador inexistente.
+- Los métodos derivados de repositorio correctos se invocan en cada filtro.
+- `buscarPorTexto()` no se llama con texto en blanco.
+
+Resultado:
+
+```text
+BUILD SUCCESSFUL
+TareaServiceTest: 26 pruebas, 0 fallos, 0 errores
+```
+
+Cobertura del servicio:
+
+| Métrica | Antes | Después | Subida |
+|---|---:|---:|---:|
+| Instrucciones | 75,3% | 100% | +24,7 pp |
+| Ramas | 56,8% | 100% | +43,2 pp |
+| Líneas | 75,4% | 100% | +24,6 pp |
+| Métodos | 91,7% | 100% | +8,3 pp |
+
+Informe generado: `JaCoCo HTML`
+
+Checksum de `backend/data/tareas.db`:
+
+```text
+ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
+```
+
+No cambió.

@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -134,6 +135,262 @@ class TareaServiceTest {
 	}
 
 	@Test
+	void listarDebeFiltrarPorEstado() {
+		Tarea tarea = nuevaTarea();
+		when(tareaRepository.findByEstado(Estado.PENDIENTE))
+				.thenReturn(new ArrayList<>(List.of(tarea)));
+
+		List<Tarea> resultado = tareaService.listar(
+				Estado.PENDIENTE,
+				null,
+				null,
+				null);
+
+		assertEquals(List.of(tarea), resultado);
+		verify(tareaRepository).findByEstado(Estado.PENDIENTE);
+	}
+
+	@Test
+	void listarDebeFiltrarPorPrioridad() {
+		Tarea tarea = nuevaTarea();
+		when(tareaRepository.findByPrioridad(Prioridad.ALTA))
+				.thenReturn(new ArrayList<>(List.of(tarea)));
+
+		List<Tarea> resultado = tareaService.listar(
+				null,
+				Prioridad.ALTA,
+				null,
+				null);
+
+		assertEquals(List.of(tarea), resultado);
+		verify(tareaRepository).findByPrioridad(Prioridad.ALTA);
+	}
+
+	@Test
+	void listarDebeObtenerTodasLasTareas() {
+		Tarea tarea = nuevaTarea();
+		when(tareaRepository.findAll()).thenReturn(new ArrayList<>(List.of(tarea)));
+
+		List<Tarea> resultado = tareaService.listar(null, null, null, null);
+
+		assertEquals(List.of(tarea), resultado);
+		verify(tareaRepository).findAll();
+	}
+
+	@Test
+	void listarConTextoEnBlancoDebeIgnorarElTexto() {
+		Tarea tarea = nuevaTarea();
+		when(tareaRepository.findByEstadoAndPrioridad(
+				Estado.PENDIENTE,
+				Prioridad.ALTA)).thenReturn(new ArrayList<>(List.of(tarea)));
+
+		List<Tarea> resultado = tareaService.listar(
+				Estado.PENDIENTE,
+				Prioridad.ALTA,
+				" ",
+				null);
+
+		assertEquals(List.of(tarea), resultado);
+		verify(tareaRepository).findByEstadoAndPrioridad(
+				Estado.PENDIENTE,
+				Prioridad.ALTA);
+		verify(tareaRepository, never()).buscarPorTexto(any());
+	}
+
+	@Test
+	void listarPorTextoSinFiltrosDebeDevolverTodasLasCoincidencias() {
+		Tarea tarea = nuevaTarea();
+		when(tareaRepository.buscarPorTexto("prueba"))
+				.thenReturn(new ArrayList<>(List.of(tarea)));
+
+		List<Tarea> resultado = tareaService.listar(null, null, " prueba ", null);
+
+		assertEquals(List.of(tarea), resultado);
+		verify(tareaRepository).buscarPorTexto("prueba");
+	}
+
+	@Test
+	void listarPorTextoConPrioridadDebeAplicarElFiltro() {
+		Tarea coincidente = nuevaTarea();
+		Tarea noCoincidente = nuevaTarea();
+		noCoincidente.setPrioridad(Prioridad.BAJA);
+		when(tareaRepository.buscarPorTexto("prueba"))
+				.thenReturn(new ArrayList<>(List.of(coincidente, noCoincidente)));
+
+		List<Tarea> resultado = tareaService.listar(
+				null,
+				Prioridad.MEDIA,
+				"prueba",
+				null);
+
+		assertEquals(List.of(coincidente), resultado);
+		verify(tareaRepository).buscarPorTexto("prueba");
+	}
+
+	@Test
+	void listarDebeOrdenarPorTitulo() {
+		Tarea segunda = nuevaTarea(
+				"Zeta",
+				null,
+				LocalDateTime.now(),
+				LocalDateTime.now());
+		Tarea primera = nuevaTarea(
+				"Alfa",
+				null,
+				LocalDateTime.now(),
+				LocalDateTime.now());
+		when(tareaRepository.findAll())
+				.thenReturn(new ArrayList<>(List.of(segunda, primera)));
+
+		List<Tarea> resultado = tareaService.listar(null, null, null, "titulo");
+
+		assertEquals(List.of(primera, segunda), resultado);
+		verify(tareaRepository).findAll();
+	}
+
+	@Test
+	void listarDebeOrdenarPorFechaLimite() {
+		Tarea sinFecha = nuevaTarea(
+				"Tarea sin fecha",
+				null,
+				LocalDateTime.now(),
+				LocalDateTime.now());
+		Tarea fechaPosterior = nuevaTarea(
+				"Fecha posterior",
+				LocalDate.now().plusDays(2),
+				LocalDateTime.now(),
+				LocalDateTime.now());
+		Tarea fechaAnterior = nuevaTarea(
+				"Fecha anterior",
+				LocalDate.now().plusDays(1),
+				LocalDateTime.now(),
+				LocalDateTime.now());
+		when(tareaRepository.findAll()).thenReturn(new ArrayList<>(
+				List.of(sinFecha, fechaPosterior, fechaAnterior)));
+
+		List<Tarea> resultado = tareaService.listar(
+				null,
+				null,
+				null,
+				"fechaLimite");
+
+		assertEquals(List.of(fechaAnterior, fechaPosterior, sinFecha), resultado);
+		verify(tareaRepository).findAll();
+	}
+
+	@Test
+	void listarDebeOrdenarPorFechaActualizacion() {
+		LocalDateTime ahora = LocalDateTime.now();
+		Tarea antigua = nuevaTarea(
+				"Antigua",
+				null,
+				ahora,
+				ahora.minusDays(1));
+		Tarea reciente = nuevaTarea(
+				"Reciente",
+				null,
+				ahora,
+				ahora);
+		when(tareaRepository.findAll())
+				.thenReturn(new ArrayList<>(List.of(antigua, reciente)));
+
+		List<Tarea> resultado = tareaService.listar(
+				null,
+				null,
+				null,
+				"fechaActualizacion");
+
+		assertEquals(List.of(reciente, antigua), resultado);
+		verify(tareaRepository).findAll();
+	}
+
+	@Test
+	void listarDebeUsarOrdenPredeterminadoParaOrdenDesconocido() {
+		LocalDateTime ahora = LocalDateTime.now();
+		Tarea antigua = nuevaTarea(
+				"Antigua",
+				null,
+				ahora.minusDays(1),
+				ahora);
+		Tarea reciente = nuevaTarea(
+				"Reciente",
+				null,
+				ahora,
+				ahora);
+		when(tareaRepository.findAll())
+				.thenReturn(new ArrayList<>(List.of(antigua, reciente)));
+
+		List<Tarea> resultado = tareaService.listar(null, null, null, "desconocido");
+
+		assertEquals(List.of(reciente, antigua), resultado);
+		verify(tareaRepository).findAll();
+	}
+
+	@Test
+	void listarDebeOrdenarPorFechaCreacionConOrdenEnBlanco() {
+		LocalDateTime ahora = LocalDateTime.now();
+		Tarea antigua = nuevaTarea(
+				"Antigua",
+				null,
+				ahora.minusDays(1),
+				ahora);
+		Tarea reciente = nuevaTarea(
+				"Reciente",
+				null,
+				ahora,
+				ahora);
+		when(tareaRepository.findAll())
+				.thenReturn(new ArrayList<>(List.of(antigua, reciente)));
+
+		List<Tarea> resultado = tareaService.listar(null, null, null, " ");
+
+		assertEquals(List.of(reciente, antigua), resultado);
+		verify(tareaRepository).findAll();
+	}
+
+	@Test
+	void crearDebeAceptarSolicitudSinFechaLimite() {
+		TareaRequest solicitud = new TareaRequest(
+				"Tarea",
+				null,
+				null,
+				null,
+				null);
+		when(tareaRepository.save(any(Tarea.class)))
+				.thenAnswer(invocacion -> invocacion.getArgument(0));
+
+		Tarea resultado = tareaService.crear(solicitud);
+
+		assertEquals(null, resultado.getFechaLimite());
+		verify(tareaRepository).save(resultado);
+	}
+
+	@Test
+	void eliminarDebeEliminarTareaEncontrada() {
+		Tarea tarea = nuevaTarea();
+		when(tareaRepository.findById(1L)).thenReturn(Optional.of(tarea));
+
+		tareaService.eliminar(1L);
+
+		verify(tareaRepository).findById(1L);
+		verify(tareaRepository).delete(tarea);
+		verify(tareaRepository, never()).save(any());
+	}
+
+	@Test
+	void eliminarDebeLanzarExcepcionCuandoNoExiste() {
+		when(tareaRepository.findById(99L)).thenReturn(Optional.empty());
+
+		assertThrows(
+				TareaNoEncontradaException.class,
+				() -> tareaService.eliminar(99L));
+
+		verify(tareaRepository).findById(99L);
+		verify(tareaRepository, never()).delete(any());
+		verify(tareaRepository, never()).save(any());
+	}
+
+	@Test
 	void actualizarDebeActualizarLosCamposDeLaTarea() {
 		Tarea tarea = nuevaTarea();
 		TareaRequest solicitud = new TareaRequest(
@@ -256,15 +513,27 @@ class TareaServiceTest {
 	}
 
 	private Tarea nuevaTarea(LocalDate fechaLimite) {
-		Tarea tarea = new Tarea(
+		return nuevaTarea(
 				"Tarea",
+				fechaLimite,
+				LocalDateTime.now(),
+				LocalDateTime.now());
+	}
+
+	private Tarea nuevaTarea(
+			String titulo,
+			LocalDate fechaLimite,
+			LocalDateTime fechaCreacion,
+			LocalDateTime fechaActualizacion) {
+		Tarea tarea = new Tarea(
+				titulo,
 				null,
 				Estado.PENDIENTE,
 				Prioridad.MEDIA,
 				fechaLimite);
 		tarea.setId(1L);
-		tarea.setFechaCreacion(java.time.LocalDateTime.now());
-		tarea.setFechaActualizacion(java.time.LocalDateTime.now());
+		tarea.setFechaCreacion(fechaCreacion);
+		tarea.setFechaActualizacion(fechaActualizacion);
 		return tarea;
 	}
 }
