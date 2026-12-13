@@ -52,6 +52,7 @@ function TareaForm({ tarea, onGuardar, onCancelar }) {
         descripcion: formulario.descripcion.trim() || null,
         fechaLimite: formulario.fechaLimite || null,
       })
+      setFormulario(valoresIniciales)
     } catch (excepcion) {
       setError(excepcion.message)
     } finally {

@@ -1098,3 +1098,34 @@ Validaciones realizadas:
 - `npm run build`: compilación correcta.
 
 Nota: `frontend/package-lock.json` está ignorado por Git (`.gitignore`), por lo que no aparece como archivo modificado en el estado de Git.
+
+User: #attachment:TareaForm.jsx Quiero que al guardar la tarea, se limpien los campos solo si los datos capturados se guardaron sin error
+
+Copilot: Voy a ajustar el formulario para restablecer sus campos únicamente después de que `onGuardar` termine correctamente.
+
+Read [](file:///Users/osgol/repo/task-manager/frontend/src/components/TareaForm.jsx)
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/TareaForm.jsx"
+}
+
+Read [](file:///Users/osgol/repo/task-manager/frontend/src/components/TareaForm.test.jsx)
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/TareaForm.test.jsx"
+}
+
+Edit [](file:///Users/osgol/repo/task-manager/frontend/src/components/TareaForm.jsx), [](file:///Users/osgol/repo/task-manager/frontend/src/components/TareaForm.test.jsx)
+
+Ran terminal command: cd /Users/osgol/repo/task-manager/frontend && npm test && npm run lint && npm run build
+
+Se modificó [TareaForm.jsx](/Users/osgol/repo/task-manager/frontend/src/components/TareaForm.jsx) para limpiar el formulario solo después de que `onGuardar` termine sin errores.
+
+También se añadieron pruebas en [TareaForm.test.jsx](/Users/osgol/repo/task-manager/frontend/src/components/TareaForm.test.jsx) que verifican:
+
+- Los campos se limpian tras guardar correctamente.
+- Los campos permanecen intactos si ocurre un error.
+
+Validaciones completadas:
+
+- `npm test`: 14 pruebas superadas
+- `npm run lint`: sin errores
+- `npm run build`: compilación correcta

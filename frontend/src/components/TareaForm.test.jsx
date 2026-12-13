@@ -38,4 +38,27 @@ test('envía los datos normalizados', async () => {
       fechaLimite: null,
     })
   })
+
+  expect(screen.getByLabelText('Título').value).toBe('')
+  expect(screen.getByLabelText('Descripción').value).toBe('')
+})
+
+test('conserva los campos cuando guardar falla', async () => {
+  const onGuardar = vi.fn().mockRejectedValue(new Error('No se pudo guardar'))
+  render(<TareaForm onGuardar={onGuardar} />)
+
+  fireEvent.change(screen.getByLabelText('Título'), {
+    target: { name: 'titulo', value: 'Tarea pendiente' },
+  })
+  fireEvent.change(screen.getByLabelText('Descripción'), {
+    target: { name: 'descripcion', value: 'Descripción pendiente' },
+  })
+  fireEvent.submit(screen.getByRole('button', { name: 'Guardar' }).closest('form'))
+
+  await waitFor(() => {
+    expect(screen.getByRole('alert').textContent).toBe('No se pudo guardar')
+  })
+
+  expect(screen.getByLabelText('Título').value).toBe('Tarea pendiente')
+  expect(screen.getByLabelText('Descripción').value).toBe('Descripción pendiente')
 })
