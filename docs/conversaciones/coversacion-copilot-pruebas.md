@@ -1290,3 +1290,156 @@ ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
 ```
 
 No cambió. No se modificó código de producción.
+
+User: #attachment:copilot-instructions.md Contexto: lee controller/TareaController.java, exception/GlobalExceptionHandler.java y dto/. Usa @SpringBootTest con MockMvc (paquetes de Spring Boot 4), perfil "test".
+Genera TareaControllerIntegrationTest con estos casos:
+1. POST válido: 201, cuerpo con id, estado PENDIENTE y prioridad MEDIA por defecto.
+2. POST inválido: título vacío, título de 101 caracteres y fecha límite pasada; 400 con un JSON de error comprensible que identifique el campo.
+3. GET listado: vacío, con varias tareas, con cada filtro, con filtros combinados, con búsqueda y con cada opción de orden que ofrezca el servicio.
+4. GET por id: 200 y 404 con JSON de error.
+5. PUT: actualiza los campos y cambia la fecha de actualización; 404 si no existe; 400 si los datos no son válidos.
+6. PATCH /{id}/estado: cada transición de estado; 400 con un estado no válido.
+7. DELETE: 204 y posterior GET con 404; 404 si no existe.
+8. Las peticiones desde http://localhost:5173 reciben las cabeceras CORS.
+Antes de cada prueba se vacía la tabla. Ejecuta ./gradlew test jacocoTestReport y muéstrame la cobertura del controlador.
+
+Copilot: Revisaré el controlador, el manejador de errores, los DTO y la configuración test para construir una integración real con MockMvc y SQLite aislada.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/controller/TareaController.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/exception/GlobalExceptionHandler.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/dto/TareaRequest.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/dto/EstadoRequest.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/config/CorsConfig.java"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/test/resources/application-test.yaml"
+}
+
+Ran terminal command: git --no-pager status --short && sha256sum backend/data/tareas.db
+
+Ran terminal command: for JAR in $(find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot -path '*4.2.0*' -name '*.jar'); do if jar tf "$JAR" 2>/dev/null | grep -q 'AutoConfigureMockMvc.class'; then echo "$JAR"; jar tf "$JAR" | grep 'AutoConfigureMockMvc.class'; fi; done
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/src/main/java/com/gestortareas/tareas/exception/TareaNoEncontradaException.java"
+}
+
+Edit 
+
+Ran terminal command: cd backend && ./gradlew test jacocoTestReport
+Tool execution failed with exit code 1
+
+Read , lines 1 to 100
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build/test-results/test/TEST-com.gestortareas.tareas.controller.TareaControllerIntegrationTest.xml",
+  "view_range": [
+    1,
+    100
+  ]
+}
+
+Edit 
+
+Ran terminal command: cd backend && ./gradlew test jacocoTestReport
+
+La suite completa y JaCoCo pasan. Extraeré la cobertura del controlador, el total de pruebas y el checksum final.
+
+Search for `<testsuite`
+
+Ran terminal command: python - <<'PY'
+import xml.etree.ElementTree as ET
+root=ET.parse('backend/build/reports/jacoco/test/jacocoTestReport.xml').getroot()
+for package in root.findall('package'):
+  if package.attrib['name']=='com/gestortareas/tareas/controller':
+    for cls in package.findall('class'):
+      print(cls.attrib['name'])
+      for counter in cls.findall('counter'):
+        typ=counter.attrib['type']; cov=int(counter.attrib['covered']); miss=int(counter.attrib['missed']); total=cov+miss
+        print(f'  {typ}: {100*cov/total:.1f}% ({cov}/{total})' if total else f'  {typ}: n/a')
+PY
+
+Ran terminal command: git --no-pager diff --check && git --no-pager status --short && git --no-pager diff -- backend/src/test/java/com/gestortareas/tareas/controller/TareaControllerIntegrationTest.java
+
+Ran terminal command: sha256sum backend/data/tareas.db
+
+Read , lines 1 to 60
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/backend/build/reports/jacoco/test/html/com.gestortareas.tareas.controller/index.html",
+  "view_range": [
+    1,
+    60
+  ]
+}
+
+Ran terminal command: python - <<'PY'
+import glob, xml.etree.ElementTree as ET
+n=0; fail=0; err=0
+for p in glob.glob('backend/build/test-results/test/TEST-*.xml'):
+ r=ET.parse(p).getroot(); n+=int(r.attrib['tests']); fail+=int(r.attrib['failures']); err+=int(r.attrib['errors'])
+print(f'tests={n} failures={fail} errors={err}')
+PY
+
+Creado `TareaControllerIntegrationTest.java` con 19 pruebas de integración usando `@SpringBootTest`, MockMvc, perfil `test` y SQLite aislada.
+
+Casos cubiertos:
+
+- POST válido e inválido
+- GET listado vacío, múltiples tareas, filtros, búsqueda y ordenación
+- GET por id exitoso y 404
+- PUT actualización, 404 y validación
+- PATCH con todos los estados y estado inválido
+- DELETE exitoso, posterior 404 y delete inexistente
+- CORS desde `http://localhost:5173`
+
+Resultado:
+
+```text
+BUILD SUCCESSFUL
+67 pruebas totales
+0 fallos
+0 errores
+```
+
+Cobertura de `TareaController`:
+
+```text
+Instrucciones: 100% (58/58)
+Líneas:        100% (12/12)
+Métodos:       100% (7/7)
+Complejidad:   100% (7/7)
+```
+
+Informe: `JaCoCo HTML`
+
+Checksum de `backend/data/tareas.db`:
+
+```text
+ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
+```
+
+No cambió. No se modificó código de producción.
