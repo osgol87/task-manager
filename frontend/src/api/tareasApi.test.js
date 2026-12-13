@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict'
-import { afterEach, test } from 'node:test'
+import { afterEach, expect, test } from 'vitest'
 
 import {
   actualizarTarea,
@@ -38,11 +37,10 @@ test('listarTareas construye los parámetros de consulta', async () => {
     orden: 'titulo',
   })
 
-  assert.equal(
+  expect(
     solicitud.url,
-    '/api/tareas?estado=PENDIENTE&prioridad=ALTA&q=documentaci%C3%B3n&orden=titulo',
-  )
-  assert.equal(solicitud.opciones.method, undefined)
+  ).toBe('/api/tareas?estado=PENDIENTE&prioridad=ALTA&q=documentaci%C3%B3n&orden=titulo')
+  expect(solicitud.opciones.method).toBeUndefined()
 })
 
 test('crearTarea envía el JSON mediante POST', async () => {
@@ -54,16 +52,16 @@ test('crearTarea envía el JSON mediante POST', async () => {
 
   await crearTarea({ titulo: 'Nueva tarea' })
 
-  assert.equal(solicitud.url, '/api/tareas')
-  assert.equal(solicitud.opciones.method, 'POST')
-  assert.equal(solicitud.opciones.body, '{"titulo":"Nueva tarea"}')
-  assert.equal(solicitud.opciones.headers['Content-Type'], 'application/json')
+  expect(solicitud.url).toBe('/api/tareas')
+  expect(solicitud.opciones.method).toBe('POST')
+  expect(solicitud.opciones.body).toBe('{"titulo":"Nueva tarea"}')
+  expect(solicitud.opciones.headers['Content-Type']).toBe('application/json')
 })
 
 test('actualizarTarea usa PUT con el identificador', async () => {
   globalThis.fetch = async (url, opciones) => {
-    assert.equal(url, '/api/tareas/4')
-    assert.equal(opciones.method, 'PUT')
+    expect(url).toBe('/api/tareas/4')
+    expect(opciones.method).toBe('PUT')
     return respuestaJson({ id: 4 })
   }
 
@@ -72,9 +70,9 @@ test('actualizarTarea usa PUT con el identificador', async () => {
 
 test('cambiarEstadoTarea usa PATCH con el estado', async () => {
   globalThis.fetch = async (url, opciones) => {
-    assert.equal(url, '/api/tareas/4/estado')
-    assert.equal(opciones.method, 'PATCH')
-    assert.equal(opciones.body, '{"estado":"COMPLETADA"}')
+    expect(url).toBe('/api/tareas/4/estado')
+    expect(opciones.method).toBe('PATCH')
+    expect(opciones.body).toBe('{"estado":"COMPLETADA"}')
     return respuestaJson({ id: 4, estado: 'COMPLETADA' })
   }
 
@@ -83,7 +81,7 @@ test('cambiarEstadoTarea usa PATCH con el estado', async () => {
 
 test('obtenerTarea usa el identificador en la URL', async () => {
   globalThis.fetch = async (url) => {
-    assert.equal(url, '/api/tareas/7')
+    expect(url).toBe('/api/tareas/7')
     return respuestaJson({ id: 7 })
   }
 
@@ -92,12 +90,12 @@ test('obtenerTarea usa el identificador en la URL', async () => {
 
 test('eliminarTarea devuelve null ante una respuesta 204', async () => {
   globalThis.fetch = async (url, opciones) => {
-    assert.equal(url, '/api/tareas/9')
-    assert.equal(opciones.method, 'DELETE')
+    expect(url).toBe('/api/tareas/9')
+    expect(opciones.method).toBe('DELETE')
     return respuestaJson(null, { status: 204 })
   }
 
-  assert.equal(await eliminarTarea(9), null)
+  expect(await eliminarTarea(9)).toBeNull()
 })
 
 test('solicitar lanza el mensaje del backend', async () => {
@@ -106,8 +104,5 @@ test('solicitar lanza el mensaje del backend', async () => {
     { ok: false, status: 404 },
   )
 
-  await assert.rejects(
-    obtenerTarea(99),
-    /No se encontró la tarea/,
-  )
+  await expect(obtenerTarea(99)).rejects.toThrow('No se encontró la tarea')
 })

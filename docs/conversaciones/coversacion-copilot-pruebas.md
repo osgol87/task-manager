@@ -124,3 +124,117 @@ El checksum de `backend/data/tareas.db` fue idéntico antes y después:
 ```text
 ab2a1a52f5d61230e3f99519f2cbe09e2b7936b6b30d1dec13844c66a8267b68
 ```
+
+User: #attachment:copilot-instructions.md Objetivo: medir la cobertura de los componentes y del cliente de la API.
+Contexto: lee .github/copilot-instructions.md y frontend/package.json. El
+frontend usa React con Vite; las pruebas del cliente de la API usan node:test y las de los componentes usan Vitest con jsdom.
+1. Añade cobertura con Vitest (proveedor v8), con versión exacta en package.json, un script "test:coverage" y un informe HTML en frontend/coverage/.
+2. Si es posible, unifica todas las pruebas del frontend bajo Vitest para que un único comando las ejecute y mida. Si migrar las de node:test supone un riesgo, indícalo y mantén ambos comandos.
+3. No modifiques código de producción ni elimines pruebas existentes.
+Ejecuta npm run test:coverage y muéstrame el resultado.
+
+Copilot: Voy a revisar las instrucciones, la configuración npm/Vitest y las pruebas existentes para decidir si la migración de `node:test` es segura sin tocar código de producción.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/.github/copilot-instructions.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/vitest.config.js"
+}
+
+Find files matching `frontend/src/**/*.test.{js,jsx}`
+
+Search for `node:test|describe\(|test\(|it\(`
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/api/tareasApi.test.js"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/TareaForm.test.jsx"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/src/components/TareaList.test.jsx"
+}
+
+Find files matching `frontend/package-lock.json`
+
+Search for `from 'vitest'|from "vitest"`
+
+El único test `node:test` usa APIs compatibles con Vitest y no necesita mocks especiales. Lo migraré al mismo runner, ampliaré el include a API+componentes y configuraré cobertura V8 con reporte HTML en `frontend/coverage/`.
+
+Edit , , 
+
+Edit 
+
+Ran terminal command: cd frontend && npm install --save-dev --save-exact @vitest/[coverage-v8@5.1.2](mailto:coverage-v8@5.1.2)
+
+Ran terminal command: cd frontend && npm run test:coverage
+
+El comando único ejecutó las 5 suites y las 14 pruebas con cobertura V8. Verificaré el informe HTML, la versión exacta instalada y el diff final antes de mostrar el resultado.
+
+Read 
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/package.json"
+}
+
+Read , lines 1 to 60
+Completed with input: {
+  "path": "/Users/osgol/repo/task-manager/frontend/coverage/index.html",
+  "view_range": [
+    1,
+    60
+  ]
+}
+
+Ran terminal command: git --no-pager diff --check && git --no-pager diff -- frontend/package.json frontend/vitest.config.js frontend/src/api/tareasApi.test.js
+
+Ran terminal command: cd frontend && npm test
+
+Search for `@vitest/coverage-v8`
+
+Ran terminal command: git --no-pager status --short && git --no-pager diff --stat
+
+Search for `node:test`
+
+Configuración completada:
+
+- Añadido `@vitest/coverage-v8` con versión exacta `5.1.2`.
+- Añadido script `test:coverage`.
+- Configurado proveedor V8 y reporte HTML en `frontend/coverage/`.
+- Migradas las pruebas de `node:test` a Vitest.
+- `npm test` ahora ejecuta todas las pruebas mediante Vitest.
+- No se modificó código de producción.
+
+Resultado de `npm run test:coverage`:
+
+```text
+Test Files  5 passed (5)
+Tests      14 passed (14)
+Coverage enabled with v8
+```
+
+Cobertura global:
+
+```text
+Statements: 93.75%  60/64
+Branches:   66%     33/50
+Functions:  100%    20/20
+Lines:      93.1%   54/58
+```
+
+Informe HTML: `frontend/coverage/index.html`
+
+También se verificó `npm test`: las mismas 5 suites y 14 pruebas pasan bajo el único runner Vitest.
